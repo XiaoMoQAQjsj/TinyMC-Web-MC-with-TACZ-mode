@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from tacz_model import Model, m4mul, m4apply
-from tacz_anim import load_anim_file, bake_anim
+from tacz_anim import load_anim_file, bake_anim, is_gltf_anim_json, load_gltf_anim_file, merge_default_anims
 
 DEFAULT_SRC = Path(os.environ.get('TACZ_DEFAULT_GUN', '/home/user/tacz-src/ex/assets/tacz/custom/tacz_default_gun'))
 MOD_DIR = ROOT / 'mods' / 'tacz'
@@ -219,7 +219,7 @@ def fp_from_inv(Minv):
     return [round(float(x), 5) for x in (S @ P)[:3].reshape(-1)]
 
 
-def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, out_tex):
+def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, out_tex, default_anim_path=None):
     """按原版 BedrockGunModel 功能骨骼规则烘焙单把枪 -> 独立 JSON 资源（不内嵌 data.js）。"""
     model_name = safe_id(model_name)
     if not model_name:
@@ -262,14 +262,18 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
             return
         bi = index[p['name']]
         ammo = ammo_ctx or (p['name'] in AMMO_BONES)
+        def emit(poly):
+            row = [bi, 1 if ammo else 0]
+            for q in poly['pts']:
+                row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
+            for uv in poly['uv']:
+                row += [round(uv[0], 4), round(uv[1], 4)]
+            polys.append(row)
         for c in p['cubes']:
             for poly in c['polys']:
-                row = [bi, 1 if ammo else 0]
-                for q in poly['pts']:
-                    row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
-                for uv in poly['uv']:
-                    row += [round(uv[0], 4), round(uv[1], 4)]
-                polys.append(row)
+                emit(poly)
+        for poly in p.get('poly', []):
+            emit(poly)
         for ch in p['children']:
             walk(ch, h, ammo)
 
@@ -307,12 +311,22 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
     if muzzle is None:
         muzzle = {'bone': 0, 'p': [0.0, 0.0, 0.0]}
 
+    def _load_any_anim(path):
+        try:
+            j = load_jsonc(path)
+            if is_gltf_anim_json(j):
+                mb = {p['name']: p for p in order}
+                return load_gltf_anim_file(j, mb)
+            return load_anim_file(str(path))
+        except Exception as e:
+            print(f'  [warn] {model_name} 动画读取失败 {path}: {e}', file=sys.stderr)
+            return {}
     anims_raw = {}
     if anim_path and Path(anim_path).exists():
-        try:
-            anims_raw = load_anim_file(str(anim_path))
-        except Exception as e:
-            print(f'  [warn] {model_name} 动画读取失败 {anim_path}: {e}', file=sys.stderr)
+        anims_raw = _load_any_anim(anim_path)
+    # 原版 GunDisplay.checkAnimation：default_animation / use_default_animation 只补缺失的动画原型
+    if default_anim_path and Path(default_anim_path).exists():
+        anims_raw = merge_default_anims(anims_raw, _load_any_anim(default_anim_path))
     wanted = sorted(k for k in anims_raw if anim_wanted(k))
     anims = {}
     if wanted:
@@ -376,15 +390,18 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
             if bn not in index:
                 continue
             bi = index[bn]
+            sub_polys = []
             for cube in m.bones[bn].get('cubes', []):
-                for poly in cube['polys']:
-                    row = [bi, 0]
-                    for q in poly['pts']:
-                        row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
-                    for uv in poly['uv']:
-                        row += [round(uv[0], 4), round(uv[1], 4)]
-                    row.append(tag)
-                    ex.append(row)
+                sub_polys.extend(cube['polys'])
+            sub_polys.extend(m.bones[bn].get('poly', []))
+            for poly in sub_polys:
+                row = [bi, 0]
+                for q in poly['pts']:
+                    row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
+                for uv in poly['uv']:
+                    row += [round(uv[0], 4), round(uv[1], 4)]
+                row.append(tag)
+                ex.append(row)
 
     for i, nm in enumerate(('mag_extended_1', 'mag_extended_2', 'mag_extended_3'), 1):
         emit_sub(nm, i)
@@ -884,21 +901,44 @@ def convert_one_gun(gid, zh, out_assets=None, skip_existing_res=False, verbose=T
     if not geo_path.exists():
         raise ConvertError(f'{gid}: 找不到模型 {geo_path}')
     anim_name = str(disp.get('animation', gid) or gid).replace('tacz:', '').split('/')[-1]
-    anim_path = DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.animation.json')
+    anim_path = None
+    for ap in (DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.animation.json'),
+               DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.gltf')):
+        if ap.exists():
+            anim_path = ap; break
     anim_raw = {}
-    if anim_path.exists():
+    if anim_path is not None and anim_path.suffix.lower() != '.gltf':
         try:
             anim_raw = load_jsonc(anim_path)
         except Exception as e:
             print(f'  [warn] {gid}: 动画 JSON 失败 {e}', file=sys.stderr)
+    # 默认动画：default_animation 优先；否则 use_default_animation=rifle/pistol（原版 jar 根 animations/）
+    default_anim_path = None
+    da = str(disp.get('default_animation') or '').strip().replace('tacz:', '').split('/')[-1]
+    ud = str(disp.get('use_default_animation') or '').strip().lower()
+    dnames = [da] if da else ([ud + '_default'] if ud in ('rifle', 'pistol') else [])
+    search_dirs = []
+    try:
+        search_dirs.append(Path(BASE_TACZ) / 'animations')
+    except Exception:
+        pass
+    search_dirs.append(DEFAULT_SRC / 'assets/tacz/animations')
+    for dn in dnames:
+        for sd in search_dirs:
+            for ext in ('.animation.json', '.gltf'):
+                cand = sd / (dn + ext)
+                if cand.exists():
+                    default_anim_path = cand; break
+            if default_anim_path: break
+        if default_anim_path: break
     out_assets = Path(out_assets or ASSETS)
     gun_json = out_assets / 'guns' / (model + '.json')
     gun_tex = out_assets / 'guns' / 'tex' / (model + '.png')
     if skip_existing_res and gun_json.exists() and gun_tex.exists():
         meta_anims = set(load_jsonc(gun_json).get('anims', {}).keys())
     else:
-        out = bake_gun_asset(model, geo_path, tex_path, anim_path if anim_path.exists() else None, disp,
-                             gun_json, gun_tex)
+        out = bake_gun_asset(model, geo_path, tex_path, anim_path, disp,
+                             gun_json, gun_tex, default_anim_path)
         meta_anims = set(out['anims'].keys())
 
     # 图标 / HUD
@@ -1188,10 +1228,17 @@ def convert_one_attachment(aid, zh, existing_att=None, existing_meta=None, verbo
         att['adapter'] = safe_id(ad_ref)
     # 图标
     icon_dst = ASSETS / 'att' / (aid + '.png')
-    slot_name = (str(disp.get('slot', '') or '').replace('tacz:', '').split('/')[-1]) if disp.get('slot') else ''
+    slot_ref = str(disp.get('slot', '') or '').replace('tacz:', '') if disp.get('slot') else ''
+    slot_name = slot_ref.split('/')[-1] if slot_ref else ''
     icon_src = None
-    for cand in ([DEFAULT_SRC / 'assets/tacz/textures/attachment/slot' / (slot_name + '.png')] if slot_name else []) + \
-                [DEFAULT_SRC / 'assets/tacz/textures/attachment/slot' / (aid + '.png')]:
+    # slot 可能复用枪械贴图（如 gun/slot/ssg69）或其他贴图目录：优先按 display.slot 的完整相对路径查找
+    cands = []
+    if slot_ref:
+        cands.append(DEFAULT_SRC / 'assets/tacz/textures' / (slot_ref + '.png'))
+    if slot_name:
+        cands.append(DEFAULT_SRC / 'assets/tacz/textures/attachment/slot' / (slot_name + '.png'))
+    cands.append(DEFAULT_SRC / 'assets/tacz/textures/attachment/slot' / (aid + '.png'))
+    for cand in cands:
         if cand.exists():
             icon_src = cand
             break
