@@ -10,221 +10,235 @@ English | [简体中文](README.md)
 >
 > This is an **unofficial fork / derivative work** of TinyMC (a fan-made web Minecraft project, YYMC web backup v1.0.0). It is not an official TinyMC project and is not affiliated with Mojang or Microsoft. The TACZ part is an **unofficial web port** of **TaCZ (Timeless and Classics Zero)**, not an official TaCZ release.
 >
-> **Starting from v52, neither the release package nor this repository contains any original TaCZ art assets** (models, textures, animations, sounds, icons, cover image, etc.). `mods/tacz/` only keeps loading logic and data. Users must download the official TaCZ jar from official channels themselves and import it with the bundled scripts or the in-game UI. Once imported, the result is the same as previous versions.
+> Neither the release package nor this repository **distributes any original TaCZ art assets** (models, textures, animations, sounds, icons, cover image, etc.). `mods/tacz/` only keeps loading logic and data; download the official TaCZ jar from official channels and import it with the bundled scripts or the in-game UI.
 
-> **v53 highlights**: in-page import of the official TaCZ jar now unpacks and parses entirely in the browser (fflate Web Worker; no server/Pillow/numpy; works offline). Import scripts now check dependencies, offer a numbered mirror menu (Tsinghua / Aliyun / Tencent / USTC / official / custom) with live pip output, and write `运行日志.log` next to the script.
+## How to Play (Start Here)
 
-## Quick Start
+### 1. Download and unzip the ready package
 
-### 0. Get the official TaCZ jar
+Open **Releases** on the right side of this repository, choose **v53**, and download:
+
+- `TinyMC-TACZ-v53.zip` (ready-to-play package)
+
+Keep all files in the same folder after unzipping (`index.html`, `payload.bin`, `config.js`, `tinymc-lan-server.py`, `mods/`, `Languages/`, etc. must be at the same level). Do not move `index.html` away or open it by double-clicking.
+
+### 2. Which file to run
+
+Install **Python 3.8+** (tick **Add Python to PATH** on Windows), open a terminal in the unzipped folder, and run:
+
+```bash
+python tinymc-lan-server.py
+# macOS / Linux if python command is missing:
+python3 tinymc-lan-server.py
+```
+
+The launcher detects the LAN IP, generates certificates, and starts both HTTP and HTTPS:
+
+- HTTP default port `8780`;
+- HTTPS default port `8781` (HTTP port + 1);
+- the terminal prints both local and LAN addresses and opens the browser over HTTP automatically;
+- closing the terminal window stops the server.
+
+**Do not double-click `index.html`**: it is only a loader and must read `payload.bin` through the local server.
+
+### 3. Enter the game
+
+Open the local address printed in the terminal (the host uses `http://127.0.0.1:8780/` or the HTTPS address). The first visit asks for a name, stored in your local browser.
+
+The first HTTPS visit warns that the certificate is not trusted (it was just generated locally); click "Continue to site". To use the phone gyroscope, open `http://<HTTP address>/tinymc-ca.crt` as printed and install/trust the root certificate once:
+
+- Android: Settings → Security → Encryption & credentials → Install a certificate → CA certificate
+- iPhone: download in Safari → Settings → General → VPN & Device Management → install → Settings → General → About → Certificate Trust Settings → enable TinyMC Local CA
+
+### 4. Multiplayer
+
+1. Host: enter a world → Pause menu → **Local Room** → fill invite code → **Open Room**.
+2. Others: title screen → **Multiplayer** → **Refresh List** → select the host's world → **Join**; or enter the invite code directly.
+3. Everyone must be on the same LAN with router "client isolation / AP isolation" disabled.
+4. Page-import mode (browser-cache assets) does not support LAN multiplayer; folder-script import mode does.
+
+### 5. Common launch options
+
+```bash
+python tinymc-lan-server.py --port 8780       # change port
+python tinymc-lan-server.py --max 12          # player limit per room (default 8)
+python tinymc-lan-server.py --no-open         # do not open browser automatically
+python tinymc-lan-server.py --ip 192.168.1.23 # force printed LAN IP
+python tinymc-lan-server.py --http            # HTTP only (phone gyroscope unavailable)
+python tinymc-lan-server.py --https-port 8781 # HTTPS port (default HTTP port + 1)
+```
+
+Node.js 18+ can also run it (`node server.js`), but it is HTTP-only and only suitable for desktop debugging; use the Python launcher for phone gyroscope.
+
+### 6. Quick Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `python` not recognized | Python missing or PATH not set; reinstall and tick Add Python to PATH |
+| Browser cannot open the page | Keep the terminal server running, check address/port; do not open with `file://` |
+| Others cannot join | Same Wi-Fi; disable AP isolation; use `--ip` to set the LAN IP |
+| Port in use | Use `--port 8781` or another port |
+| TACZ settings only show "Import official jar" | No assets imported yet; see "How to Play with the Mod" below |
+| Cannot use LAN multiplayer after page import | By design; use folder-script import to restore multiplayer |
+| Phone support | Yes, open the host address in a mobile browser; hosting on a phone needs Termux/Python |
+| Phone gyroscope does nothing | Use the HTTPS launcher and trust `tinymc-ca.crt`; HTTP is not enough |
+
+## How to Play with the Mod
+
+> The package does not include original TaCZ art assets, so on first launch only TACZ loading logic exists without gun models, textures, animations or sounds. Download the official TaCZ jar and import it once. After importing, all 71 official guns, attachments, ammo, workbenches, recipes and full translations are available.
+
+### 1. Get the official TaCZ jar
 
 Download the **Minecraft 1.20.1 Forge** build of the official TaCZ mod from an official channel:
 
 - CurseForge: https://www.curseforge.com/minecraft/mc-mods/timeless-and-classics-zero
 - Modrinth: https://modrinth.com/mod/timeless-and-classics-zero
 
-Recommended versions: **`1.2.0-hotfix2`** (fully tested, all 71 guns) or `1.2.0` (also complete). Older versions (`1.1.8-hotfix2`, `1.1.8`, `1.1.6-hotfix`) can also be imported, but they lack newer guns; when entering a world, the game lists the missing guns and suggests importing a newer version.
+Recommended versions: **`1.2.0-hotfix2`** (fully tested, all 71 guns) or `1.2.0`. Older versions (`1.1.8-hotfix2` / `1.1.8` / `1.1.6-hotfix`) can also be imported, but some newer guns will be missing; entering a world lists the missing guns and suggests upgrading.
 
-### 1. Download the ready-to-play package
-
-Open **Releases** on the right side of this repository, select **v53**, and download only:
-
-- `TinyMC-TACZ-成品包-v53.zip`
-
-Do **not** download `Source code (zip)`. The source code is in the repository root; there is no combined “final bundle”.
-
-### 2. Unzip
-
-Keep all files in the same folder:
-
-```text
-TinyMC-TACZ-成品包-v53/
-├─ index.html
-├─ payload.bin
-├─ tinymc-lan-server.py
-├─ import_tacz_resources.py   ← import official jar (folder mode)
-├─ import_tacz_pack.py        ← import addon gun/melee packs (folder mode)
-├─ tacz_kit/                  ← shared converter used by the scripts
-├─ mods/tacz/                 ← only code.js / data.js / mod.json / mountmap.json, no art assets
-├─ Languages/
-├─ 使用说明.txt
-└─ ...
-```
-
-Seeing no assets under `mods/tacz/` on first launch is normal: the TACZ settings page will only show the “导入官方jar” (Import official jar) button until you import.
-
-### 3. Import TaCZ assets (choose one method)
+### 2. Import TaCZ assets (choose one method)
 
 #### Method A: Folder mode (recommended, keeps LAN multiplayer)
 
 Open a terminal in the unzipped folder and run:
 
 ```bash
-# 1) Import the official jar: enter/paste the path to tacz-forge-1.20.1-1.2.0-hotfix2.jar
+# 1) Import official jar: enter/paste or drag the jar path when prompted
 python import_tacz_resources.py
 
-# 2) Optional: import addon gun/melee pack jars or zips (repeatable)
+# 2) Optional: import addon gun/melee packs jar or zip (repeatable)
 python import_tacz_pack.py
 ```
 
-- The scripts convert and write assets into `mods/tacz/assets` and `mods/tacz/textures`, plus `meta.json` / `packs.json`.
-- Requires Python 3.8+ and Pillow / numpy (the script tries to `pip install` them if missing). You must legally own the official jar you import.
-- Addons support **guns, attachments, ammo and melee weapons (knives)**. Names from the pack's own zh/en/other language files are preserved; if no translation exists, the original name is kept. Knife sounds strictly follow the pack's original effect paths; knives with no original sound stay silent.
-- Folder mode keeps full LAN multiplayer. Re-run the scripts to update assets.
+- The scripts write converted models/textures/animations/sounds into `mods/tacz/assets` and `mods/tacz/textures`, and generate `meta.json` / `packs.json`.
+- Both scripts need Python 3.8+ and Pillow, numpy. They check dependencies first; if missing, they list the missing libraries and ask whether to install. After confirmation choose a download source (Tsinghua / Aliyun / Tencent / USTC / Official / Custom); pip output is shown live and written to `运行日志.log` next to the script.
+- At startup the script asks for language (`Choose your language / 请选择语言`, English default; English mode installs dependencies directly from official PyPI, Chinese mode offers the mirror menu).
+- You must legally own the official jar yourself; addons support guns, attachments, ammo and melee knives. Knife sounds strictly follow the original pack; if the original has no sound it stays silent.
+- Folder mode keeps full LAN multiplayer; re-run the scripts to update assets.
 
-#### Method B: In-page import (stored in browser cache, nothing written to the folder)
+#### Method B: Page import mode (nothing written to the folder; stored in browser cache)
 
-1. Start the server normally (next step) and open the page.
-2. Go to **Options / Mod settings → TACZ**: without assets, only the **“导入官方jar” (Import official jar)** button is shown.
-3. Choose the official jar, tick **“我确保我合法拥有该文件，并遵守相关协议或规定。”** (I confirm I legally own this file and comply with relevant licenses/rules), then start importing. Conversion runs in the local launcher; the converted bundle is stored in browser IndexedDB and the page reloads automatically. The import dialog shows two progress bars — **Decompressing** first, then **Importing x/x** updated as files are written — and its labels follow the in-game language (Chinese/English). After reload, TACZ settings return to normal and an **“导入拓展包” (Import addon pack)** button appears at the bottom.
-4. Import addons the same way: click “导入拓展包” → pick a jar/zip → tick the confirmation → auto reload.
-5. Later launches read the browser cache directly without re-converting. The **Account** screen now has a **“重新加载资源” (Reload resources)** button (clears HTTP cache and reloads; does **not** delete import cache). Under “My name” it shows: **为保证资源相同，页面导入模组不支持局域网联机** (page-imported mods cannot be used for LAN multiplayer to keep assets identical).
+1. Start the server per "How to Play" above and open the page.
+2. Go to **Options / Mod Settings → TACZ**: without assets only the "Import official jar" button is shown.
+3. Select the official jar, tick **"I confirm I legally own this file and will follow the relevant agreements or regulations"**, then start importing. The official jar is unpacked and parsed locally in the browser with fflate (Web Worker), with no server involved and no local Pillow / numpy needed; it also works offline. On completion assets are written to browser IndexedDB cache and the page reloads automatically (first time takes tens of seconds depending on the device).
+4. After reload TACZ settings return to normal and an "Import addon pack" button appears at the bottom; import addon packs the same way (addon packs are converted by the local launcher and require Pillow, numpy in Python).
+5. If the browser cannot directly parse a jar: follow the page prompt to extract it to a folder manually, re-compress its contents into a `.zip` (outer folder may be kept), and the browser will find the mod root containing `assets/tacz` and `data/tacz` and parse it.
+6. Later launches read browser cache directly without re-converting. The **Account** screen at the top right of the title screen has a "Reload resources" button (clears HTTP cache and reloads, without deleting imported cache).
 
 Notes:
-- In-page import mode **disables LAN multiplayer** (different players may import different files). Use folder-mode scripts for multiplayer.
-- Corrupted jars and non-TaCZ mod jars are rejected: non-TaCZ jars show **“请导入官方的 TaCZ 模组。”** (Please import the official TaCZ mod). If it is a genuine official TaCZ jar but conversion fails, the UI recommends `1.2.0-hotfix2` / `1.2.0` and provides clickable CurseForge and Modrinth links.
-- The legal-ownership checkbox must be ticked before importing; a failed import does not damage existing cache.
 
-### 4. Start (HTTP + HTTPS enabled together by default)
+- Page import mode **disables LAN multiplayer** (different players may import different files, so assets cannot be guaranteed identical); use folder-mode scripts for multiplayer.
+- Corrupted/malformed jars and non-TaCZ jars are rejected: non-TaCZ shows "Please import the official TaCZ mod."; if it is an official TaCZ jar but conversion fails, it recommends `1.2.0-hotfix2` / `1.2.0` with CurseForge and Modrinth links.
+- The legal-ownership checkbox must be ticked before importing; failed imports do not damage existing cache.
 
-Install **Python 3.8+** (on Windows tick **Add Python to PATH**), open a terminal in the folder, and run:
+### 3. Tested official versions and addon packs
 
-```bash
-python tinymc-lan-server.py
-# macOS / Linux:
-python3 tinymc-lan-server.py
-```
+| Official TaCZ version | Gun models | Missing models | Notes |
+|---|---|---|---|
+| 1.2.0-hotfix2 | 71 | 0 | Recommended; full page/script flow tested |
+| 1.2.0 | 71 | 0 | Complete guns |
+| 1.1.8-hotfix2 | 55 | 16 | Page-import tested; missing-gun prompt and upgrade suggestion |
+| 1.1.8 | 55 | 16 | Same missing list |
+| 1.1.6-hotfix | 43 | 28 | Usable, missing-gun prompt on world entry |
 
-The launcher picks a LAN IP, generates a local self-signed certificate under `tinymc-certs/`, and listens on **both HTTP and HTTPS**: HTTP uses `--port` (default 8780) and HTTPS uses `--https-port` (default HTTP port + 1, i.e. 8781). It prints both sets of addresses, such as `http://127.0.0.1:8780`, `https://127.0.0.1:8781`, `http://192.168.x.x:8780`, and `https://192.168.x.x:8781`, and opens the browser over HTTP. HTTP and HTTPS share the same room list and signaling, so players on either can join the same room. If HTTPS cannot start, HTTP keeps working and the launcher does not exit.
+Tested addon packs: DeltaForce Melee Pack 0.2.0 (11 melee knives), Daffa's Arsenal 4.0.1 (58 guns / 18 attachments / 7 ammo / 78 recipes), EdsMCJE Gunpack v1 (10 guns), Fallout 0.2.2 (8 guns).
 
-- The first HTTPS visit warns about the self-signed certificate; click “Advanced → Proceed”.
-- **Phone gyroscope**: open `http://<HTTP address>/tinymc-ca.crt` as printed to install/trust the local root CA (Android: Settings → Security → Encryption & credentials → Install a certificate → CA certificate; iPhone: download in Safari → Settings → General → VPN & Device Management → install → Settings → General → About → Certificate Trust Settings → enable TinyMC Local CA). Gyroscope cannot be authorized over HTTP.
-- Legacy HTTP-only mode: add `--http` (HTTPS off, phone gyroscope unavailable).
-- Custom HTTPS port: add `--https-port 8781`.
+## How Is This Different from Typical WASM Ports Online?
 
-Do not double-click `index.html`; it is only a loader and must read `payload.bin` through the local server.
+Typical "WASM port / repack" projects compile the original Java or desktop program to WASM and run the whole runtime in the browser. This project is not that:
 
-### 5. Multiplayer
+- **Not a WASM virtual-machine repack**: TinyMC itself is a pure JavaScript / HTML5 web game; the TaCZ part is also a web port reimplemented in JavaScript following the original logic, without loading Java bytecode or any WASM runtime.
+- **Only reads data from the official jar**: the official TaCZ jar is used only as a source of assets you legally own—models, textures, animations, sounds and config data are imported and used by this project's JS renderer and logic, not by compiling the original Java program into the browser.
+- **Adapted for web and mobile**: customizable touch buttons, multi-touch, gyroscope, per-scope sensitivity, in-scope zoom PiP, LAN multiplayer, survival crafting and gunsmith, workbenches and ammo systems are all implemented and tested specifically for the web version, and it runs in mobile browsers too.
+- **No restricted assets bundled**: the repository and release packages do not distribute original TaCZ art assets; users download the jar from official channels and import it themselves.
+- **Differences and limits**: because logic is reimplemented rather than running the original code directly, some details, animations or visuals may differ from the original, and bugs are possible; this is an independent web port, not an emulator or an official release.
 
-1. Host: enter a world → Pause menu → **Local Room** → fill invite code → **Open Room**.
-2. Others: title screen → **Multiplayer** → **Refresh List** → select the host's world → **Join**; or enter the invite code directly.
-3. Everyone must be on the same LAN with router “client isolation / AP isolation” disabled.
-4. In-page import mode (browser-cache assets) does not support LAN multiplayer; folder-mode script import does.
+## Technical Details
 
-### 6. Common launch options
+### How It Works
 
-```bash
-python tinymc-lan-server.py --port 8780
-python tinymc-lan-server.py --max 12
-python tinymc-lan-server.py --no-open
-python tinymc-lan-server.py --ip 192.168.1.23
-python tinymc-lan-server.py --http
-python tinymc-lan-server.py --https-port 8781
-```
+- **Single-file game payload**: `payload.bin` is a gzip-compressed full-page HTML; `index.html` only reads, decompresses and injects it. `payload_tool.py merge/check` splits/merges losslessly between `src/` + `payload.shell.html` and `payload.bin`.
+- **LAN server**: `tinymc-lan-server.py` is a zero-dependency Python standard-library server providing HTTP/HTTPS pages (default `--port` and `--port+1` dual ports), `ws://`/`wss://` room list/invite code/signaling and WebRTC DataChannel real-time sync. Host-authoritative; guests match host world state; supports cross-dimension (Nether/End) and chunk/block/block-entity sync.
+- **TACZ web port and import system**: the game keeps data logic for 71 official guns, attachments/ammo/workbenches/recipes and full translations; models, textures, animations and sounds are converted at runtime from the user's own official TaCZ jar. Folder mode calls `tacz_kit/extract_core.py` via `import_tacz_resources.py` / `import_tacz_pack.py` to write into `mods/tacz`. Page mode for the official jar unpacks and parses in the browser with an inline fflate Web Worker, decodes and resizes icons in pure JS, and writes to IndexedDB (`tinymc-tacz-cache`) with no server Python dependency. Addon page import still uses the local server `POST /api/tacz/import`. Icons are resized to 16×16; name collisions with official models get a pack prefix; missing icons in older official jars get 16×16 placeholder PNGs.
+- **Full i18n**: English default (aligned with Java `en_us`), Simplified Chinese switchable; supports `.lang` and `.properties` language packs; `Languages/` contains full blank templates; imported language packs live in browser cache (IndexedDB), not in the resource folder.
+- **On-demand mods**: mods live in `mods/<id>/` with `mod.json`; can be toggled per page load in create/edit world/mod menus; built-in TACZ, Tinkers' Construct, Farmer's Delight, Immersive Armor, Lucky Block etc. all have full translations.
+- **Multiplayer pose sync**: local player and remote proxies share `humanoidPose()`, so guests' walking, arm swings, sneaking and gun-holding match local third-person poses.
 
-### 7. Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| TACZ settings only show “导入官方jar” | No assets imported yet; import the official jar with scripts or the page |
-| “请导入官方的 TaCZ 模组。” | Wrong jar selected; choose the official TaCZ mod (not an addon or another mod) |
-| Import failed with recommended versions | Genuine TaCZ jar but conversion failed; use 1.2.0-hotfix2 or 1.2.0 (links shown in the message) |
-| Missing guns message when entering a world | Old official jar lacks guns; re-import using 1.2.0-hotfix2 or 1.2.0 |
-| Cannot use LAN multiplayer after in-page import | By design; switch to folder-mode scripts to restore multiplayer |
-| Addon has no knives / missing guns | Confirm the addon actually contains them; both script and page import support guns, attachments, ammo and melee knives |
-| `python` not recognized | Python missing or PATH not set; reinstall and tick Add Python to PATH |
-| Browser cannot open the page | Keep the terminal server running; check address/port |
-| Others cannot join | Same Wi-Fi; disable AP isolation; use `--ip` to set the LAN IP |
-| Port in use | Use `--port 8781` or another port |
-| Phone support | Yes, open the host address in a mobile browser; hosting on a phone needs Termux/Python |
-| Phone gyroscope does nothing | Use the HTTPS launcher and trust `tinymc-ca.crt`; HTTP is not enough |
-
-## How It Works
-
-- **Single-file payload**: `payload.bin` is a gzip-compressed full-page HTML loaded by `index.html`. `payload_tool.py merge/check` builds and verifies it from `src/` + `payload.shell.html`.
-- **LAN server**: `tinymc-lan-server.py` is a zero-dependency Python HTTPS server with room list, invite codes, WebSocket signaling and WebRTC DataChannel sync; host-authoritative, supports cross-dimension (Nether/End), chunk/block/block-entity sync.
-- **TACZ port + v52 import system**: the game keeps data logic for 71 official guns, attachments/ammo/workbenches/recipes and full translations. Models, textures, animations and sounds are converted at runtime from the user's own official TaCZ jar. Folder mode: `import_tacz_resources.py` / `import_tacz_pack.py` call `tacz_kit/extract_core.py` and write into `mods/tacz`. Page mode for the official jar (v53+): the browser itself unpacks and parses it locally with an inline fflate Web Worker, bakes models/animations/attachments, decodes and resizes icons in pure JS, and writes everything into IndexedDB (`tinymc-tacz-cache`) — no server Python, Pillow or numpy needed, works offline. Addon page import still uses the local server `POST /api/tacz/import`. The server injects blob URL mappings on boot. Icons are resized to 16×16; addon model name collisions get a namespace prefix so official guns are never overwritten; missing icons in older official jars get 16×16 placeholder PNGs.
-- **i18n**: English default (aligned with Java `en_us`), Simplified Chinese switchable, `.lang` and `.properties` language packs; `Languages/` contains empty templates; imported language packs live in browser cache (IndexedDB).
-- **On-demand mods**: mods live in `mods/<id>/` with `mod.json`; creation/edit/mod menus can toggle them per page load.
-- **Multiplayer pose sync**: local player and remote proxies share `humanoidPose()` so walking, arm swing, sneaking and gun holding match.
-
-## Repository Layout
+### Repository Layout
 
 ```text
-├─ index.html
-├─ config.js
-├─ payload.shell.html
-├─ payload_tool.py
-├─ tinymc-lan-server.py
-├─ server.js
-├─ import_tacz_resources.py
-├─ import_tacz_pack.py
-├─ tacz_kit/                   # convert_tacz.py, tacz_model.py, tacz_anim.py, extract_core.py
-├─ src/js/, src/misc/
-├─ mods/tacz/                  # logic/data only: code.js, data.js, mod.json, mountmap.json
-├─ Languages/
-├─ tools/, tests/
+├─ index.html                 entry page (loads config.js and payload.bin)
+├─ config.js                  config: experimentalCrossDim (default false), rooms
+├─ payload.shell.html         packing template
+├─ payload_tool.py            split / merge / self-check
+├─ tinymc-lan-server.py       LAN launcher (Python 3.8+, zero dependencies)
+├─ server.js                  Node.js signaling (HTTP only, debugging)
+├─ import_tacz_resources.py   import official TaCZ jar (folder mode)
+├─ import_tacz_pack.py        import addon gun/melee packs (folder mode)
+├─ tacz_kit/                  shared converter for import scripts
+├─ src/js/, src/misc/         all game source and other resources
+├─ mods/tacz/                 only code.js / data.js / mod.json / mountmap.json, no art assets
+├─ Languages/                 language packs and templates
+├─ tools/, tests/             conversion tools and tests
 ├─ 使用说明.txt, 构建说明.txt
+├─ User_Guide.en.txt, Build_Guide.en.txt
 ├─ LICENSE, NOTICE.md, LICENSES/
 ├─ RELEASE_NOTES_v53.md
 └─ .gitignore, .gitattributes
 ```
 
-## Run / Build From Source
+Running the ready game needs at least `index.html`, `payload.bin`, `config.js`, `tinymc-lan-server.py`, `mods/`, `Languages/` etc. in the same folder.
 
-`payload.bin` is a build artifact and is not committed. From the repository root:
+### Run From Source
+
+The source package has no prebuilt `payload.bin`. From the repository root:
 
 ```bash
-python payload_tool.py merge
-python import_tacz_resources.py /path/to/tacz-forge-1.20.1-1.2.0-hotfix2.jar
-python import_tacz_pack.py /path/to/addon.jar   # optional
-python tinymc-lan-server.py
+python3 payload_tool.py merge
+python3 import_tacz_resources.py /path/to/tacz-forge-1.20.1-1.2.0-hotfix2.jar
+python3 import_tacz_pack.py /path/to/addon.jar   # optional
+python3 tinymc-lan-server.py
 ```
 
-`merge` rebuilds `payload.bin`; the import scripts fill `mods/tacz/`; then start the launcher.
+After changing `src/js/` run `merge` again; changing only `config.js` just needs a page refresh. See `构建说明.txt` and `Build_Guide.en.txt` for more build details.
 
-## Tested Versions
+### Release Policy
 
-| TaCZ official version | Gun models | Missing models | Notes |
-|---|---|---|---|
-| 1.2.0-hotfix2 | 71 | 0 | Recommended; full page/script flow tested |
-| 1.2.0 | 71 | 0 | Complete guns |
-| 1.1.8-hotfix2 | 55 | 16 | Page-import tested; missing-gun prompt lists 16 guns |
-| 1.1.8 | 55 | 16 | Same missing list |
-| 1.1.6-hotfix | 43 | 28 | Usable, shows missing-gun prompt |
+The Releases page keeps a single **v53** release with the current ready package and source package; documentation updates or fixes replace assets on that same release instead of creating a new one.
 
-Addon samples tested: DeltaForce Melee Pack 0.2.0 (11 knives), Daffa's Arsenal 4.0.1 (58 guns / 18 attachments / 7 ammo / 78 recipes), EdsMCJE Gunpack v1 (10 guns), Fallout 0.2.2 (8 guns).
+- `TinyMC-TACZ-v53.zip`: ready-to-play package (no original TaCZ art assets)
+- `TinyMC-TACZ-source-v53.zip`: full source package
 
-## Release Policy
+Source is also in the repository root for direct browsing.
 
-Releases contain **only the ready-to-play package**:
+### License and Compliance
 
-- `TinyMC-TACZ-成品包-v53.zip` (contains no original TaCZ art assets; users import their own official jar)
-
-Source is in the repository root. There is no combined source + binary archive.
-
-## License
-
-- New code added by this project: **AGPL-3.0-only**, see `LICENSE` and `LICENSES/AGPL-3.0.txt`.
-- TaCZ code: **GPL-3.0** (`LICENSES/GPL-3.0.txt`); TaCZ assets: **CC BY-NC-ND 4.0** (`LICENSES/CC-BY-NC-ND-4.0.txt`), copyright their authors. **v52 no longer distributes any original TaCZ assets**; only import/format-conversion tooling and data logic are included. Users must obtain the TaCZ jar from official channels and follow its licenses themselves.
-- AGPL-3.0 and GPL-3.0 are compatible (AGPLv3 section 13); this project does not relicense TaCZ assets.
+- New code in this project: **AGPL-3.0-only**, see `LICENSE` and `LICENSES/AGPL-3.0.txt`.
+- TaCZ code: **GPL-3.0**; TaCZ assets: **CC BY-NC-ND 4.0**, copyright their authors.
+- This project distributes no original TaCZ assets and no third-party addon assets in packages or repository; users are responsible for legally owning and following the licenses of what they import.
 - **Commercial sale is prohibited.**
-- v51 removed both All-Rights-Reserved knife packs — **Knifes pack from cs2 (Shidzuko)** and **[TACZ] DeltaForce Melee Pack (xjqsh)** — completely; v52 also distributes no third-party addon assets, since users import their own.
-- Tinkers' Construct, Farmer's Delight and other built-in mods keep their own licenses.
-- Minecraft names, textures and sounds belong to Mojang Studios / Microsoft. This is an unofficial fan project with no endorsement.
+- Both All-Rights-Reserved third-party knife packs (Knifes pack from cs2, [TACZ] DeltaForce Melee Pack) were completely removed.
+- Minecraft names, textures and sounds belong to Mojang Studios / Microsoft. This is an unofficial fan project with no affiliation or endorsement.
+- See `NOTICE.md` for detailed origins and third-party notices.
 
-If you are a rights holder and believe something is used incorrectly, please open an Issue. **Commercial sale of this project is not allowed.**
+### Known Limitations
 
-## Credits
+- Browser sandboxes cannot listen on ports, so you must run the server script manually once.
+- Multiplayer uses WebSocket + WebRTC and requires the same LAN with client isolation (AP isolation) disabled.
+- Page import mode does not support LAN multiplayer.
+- Running the server on a phone via Termux may ask for storage permission the first time.
+- Features that depended on the original author's backend are unavailable locally; they are not shown and do not error.
+
+### Changelog
+
+Current version: **v53** (official jar page import now unpacks/parses locally in the browser; import scripts add dependency checks, source selection and logging). Full history is in `使用说明.txt`, `User_Guide.en.txt` and `RELEASE_NOTES_v53.md`.
+
+### Credits
 
 - TinyMC / YYMC and all upstream authors;
 - TaCZ (Timeless and Classics Zero) authors and art/animation/sound contributors;
-- Tinkers' Construct, Farmer's Delight, Immersive Armor, Lucky Block, VeinMiner, Night Vision, Dynamic Lights authors;
-- Everyone who tested, reported bugs, or translated.
-
-## Changelog
-
-See `使用说明.txt` for the full changelog. Current version: **v53** (browser-local official jar unpack/parse + import scripts dependency wizard & log file).
+- Tinkers' Construct, Farmer's Delight, Immersive Armor, Lucky Block, Vein Miner, Night Vision, Dynamic Lights authors;
+- Everyone who tested, reported bugs or translated.
 
 ---
 
