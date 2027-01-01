@@ -5566,7 +5566,16 @@ window.SOUNDS = { events: window.SOUND_EVENTS, files: {"ambient/cave/cave1":"AAA
   'use strict';
   try {
     if (typeof RoomService !== 'undefined') {
-      RoomService.base = function () { return 'https://xz.honghemc.cn:8443'; };
+      // 本项目（GitHub Pages / 本地启动器）默认不连旧云端后端：没有显式配置房间服务地址时返回空，
+      // 让 Live/News/账号等模块安静跳过，避免 xz.honghemc.cn 403 报错；本地局域网联机仍由 p2pBase 走当前页面主机。
+      RoomService.base = function () {
+        try {
+          var q = new URLSearchParams(location.search).get('rooms');
+          if (q) return String(q).replace(/\/+$/, '');
+          var c = (window.GAME_CONFIG && GAME_CONFIG.rooms) || (window.NET_CONFIG && NET_CONFIG.rooms);
+          return c ? String(c).replace(/\/+$/, '') : '';
+        } catch (e) { return ''; }
+      };
     }
   } catch (e) {}
 

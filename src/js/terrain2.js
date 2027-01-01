@@ -667,7 +667,9 @@ class ChunkWorker {
     this.poison = new Map();
     this.poisonId = '';
     this.restarts = 0;
-    if (location.protocol === 'file:' || typeof Worker === 'undefined') {
+    // v53 GitHub Pages/单文件版：交付物里没有单独的 js/chunk_worker.js（所有脚本都内联在页面里），
+    // 以前这里会请求一个不存在的文件、重试 3 次后回退主线程并刷出 404 报错。没有显式提供 worker 文件时直接走主线程。
+    if (location.protocol === 'file:' || typeof Worker === 'undefined' || !window.__HAS_CHUNK_WORKER__) {
       this.failed = true;
       return;
     }

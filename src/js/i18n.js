@@ -99,9 +99,9 @@ const I18N = {
     const found = new Map();
     found.set('en_us', { code: 'en_us', name: this.prettyName('en_us'), file: 'Languages/en_us.lang' });
     found.set('zh_cn', { code: 'zh_cn', name: this.prettyName('zh_cn'), file: '' });
-    // 1) 服务端目录列表（本地启动器提供）
+    // 1) 语言列表：静态站点先读 Languages/languages.json（GitHub Pages 等没有 /api/languages），本地启动器再走接口
     let list = null;
-    for (const url of ['api/languages', '/api/languages', 'Languages/languages.json']) {
+    for (const url of ['Languages/languages.json', 'api/languages', '/api/languages']) {
       const txt = await this.fetchText(url);
       if (!txt) continue;
       try {
@@ -120,8 +120,8 @@ const I18N = {
         found.set(code, { code, name, file: /^Languages\//.test(f) ? f : 'Languages/' + f.replace(/^.*\//, '') });
       }
     }
-    // 2) 常见语言代码兜底探测（没有目录列表时，放进去的常用语言包也能被看到）
-    const common = ['zh_tw', 'ja_jp', 'ko_kr', 'fr_fr', 'de_de', 'es_es', 'pt_br', 'ru_ru', 'it_it', 'pl_pl', 'tr_tr', 'nl_nl', 'uk_ua', 'vi_vn', 'th_th', 'id_id'];
+    // 2) 常见语言代码兜底探测（没有目录列表时才探测；静态站点有 languages.json 就不再请求一堆不存在的文件）
+    const common = list ? [] : ['zh_tw', 'ja_jp', 'ko_kr', 'fr_fr', 'de_de', 'es_es', 'pt_br', 'ru_ru', 'it_it', 'pl_pl', 'tr_tr', 'nl_nl', 'uk_ua', 'vi_vn', 'th_th', 'id_id'];
     await Promise.all(common.map(async c => {
       if (found.has(c)) return;
       for (const ext of ['lang', 'properties']) {

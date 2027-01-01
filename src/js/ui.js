@@ -36,7 +36,7 @@ const Font = {
     };
     im.src = F.img;
     const E = window.EMOJI;
-    if (E) {
+    if (E && E.src) {
       this.emo = new Map([...E.chars].map((c, i) => [c, i]));
       const ei = new Image();
       ei.onload = () => {
