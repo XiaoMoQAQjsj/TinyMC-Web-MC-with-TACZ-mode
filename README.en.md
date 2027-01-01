@@ -14,6 +14,16 @@ English | [简体中文](README.md)
 
 ## How to Play (Start Here)
 
+### 0. Play online (no installation)
+
+Don't want to install Python? Open the GitHub Pages URL directly in your browser:
+
+**https://xiaomoqaqjsj.github.io/TinyMC-Web-MC-with-TACZ-mode/**
+
+- The online version supports single-player only; LAN multiplayer is not available.
+- On first launch, open **Mod settings → Re-import TaCZ (official jar)** in-game and choose an official TaCZ jar you legally own (1.2.0-hotfix2 recommended); assets are stored in your browser cache.
+- A modern browser with WebGL2 is required. The first load downloads about 47 MB of game resources, so please wait.
+
 ### 1. Download and unzip the ready package
 
 Open **Releases** on the right side of this repository, choose **v53**, and download:

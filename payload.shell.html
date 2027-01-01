@@ -1,6 +1,50 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script>(function(){try{var M=function(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){var ks=Object.keys(d);return i<ks.length?ks[i]:null},get length(){return Object.keys(d).length}}};var need=function(n){try{var s=window[n];if(!s)return true;s.getItem("__probe__");return false}catch(e){return true}};["localStorage","sessionStorage"].forEach(function(n){if(need(n)){try{Object.defineProperty(window,n,{value:M(),configurable:true,writable:true})}catch(e){}}})}catch(e){}})();</script><script>(function () {
+<head><script>(function(){try{var M=function(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){var ks=Object.keys(d);return i<ks.length?ks[i]:null},get length(){return Object.keys(d).length}}};var need=function(n){try{var s=window[n];if(!s)return true;s.getItem("__probe__");return false}catch(e){return true}};["localStorage","sessionStorage"].forEach(function(n){if(need(n)){try{Object.defineProperty(window,n,{value:M(),configurable:true,writable:true})}catch(e){}}})}catch(e){}})();</script>
+<script>
+/* TACZ_STATIC_CACHE_BOOT: GitHub Pages / 纯静态部署没有 Python 启动器在 <head> 注入缓存引导，
+   这里在游戏脚本执行前读取页面导入的 localStorage 元数据，并把 IndexedDB 里的素材映射成 blob URL。 */
+(function(){try{
+  if (window.__TACZ_CACHE_READY_PROMISE__) return;
+  if (window.__TACZ_FS_ART__ === undefined) window.__TACZ_FS_ART__ = false;
+  var CM=null; try{CM=JSON.parse(localStorage.getItem('tinymc-tacz-cache-v1')||'null');}catch(e){}
+  if(!CM||typeof CM!=='object') CM=null;
+  window.__TACZ_CACHE_META__=CM;
+  var packs=(window.__TACZ_FS_PACKS__||[]).concat((CM&&CM.extraPacks)||[]);
+  window.__TACZ_EXTRA_PACKS__=packs;
+  var icons={};
+  for(var pi=0;pi<packs.length;pi++){var ic=(packs[pi]&&packs[pi].icons)||{};for(var k in ic)icons[k]=ic[k];}
+  if(CM&&CM.icons){for(var k2 in CM.icons)icons[k2]=CM.icons[k2];}
+  window.__TACZ_EXTRA_ICONS__=icons;
+  var CACHE_MODE=!!(CM&&CM.baseSource==='cache'&&!window.__TACZ_FS_ART__);
+  window.__TACZ_CACHE_MODE__=CACHE_MODE; window.__TACZ_NO_LAN__=CACHE_MODE;
+  window.__TACZ_CACHE_READY_PROMISE__=new Promise(function(resolve){
+    if(!CM||!window.indexedDB){resolve();return;}
+    try{
+      var req=indexedDB.open('tinymc-tacz-cache',1);
+      req.onupgradeneeded=function(){try{var db=req.result;if(!db.objectStoreNames.contains('files'))db.createObjectStore('files');}catch(e){}};
+      req.onerror=function(){resolve();};
+      req.onsuccess=function(){var db=req.result;
+        try{
+          if(!db.objectStoreNames.contains('files')){resolve();return;}
+          var tx=db.transaction('files','readonly'); var st=tx.objectStore('files');
+          var kr=st.getAllKeys(); var vr=st.getAll();
+          tx.oncomplete=function(){try{
+            var map={}, ks=kr.result||[], vs=vr.result||[];
+            for(var q=0;q<ks.length;q++){var kk=ks[q], vv=vs[q];
+              if(typeof kk==='string'&&kk.indexOf('assets/')===0&&vv instanceof Blob){
+                try{map[kk]=URL.createObjectURL(vv);}catch(e3){}
+              }
+            }
+            window.__TACZ_CACHE_URLS=map;
+          }catch(e4){} resolve();};
+          tx.onerror=function(){resolve();};
+        }catch(e5){resolve();}
+      };
+    }catch(e6){resolve();}
+  });
+}catch(e){console.warn('[TinyMC TACZ cache boot]',e);}})();
+</script><script>(function () {
   'use strict';
   // Injected into sandboxed (opaque-origin) previews, where the browser rejects getUserMedia.
   // Camera/mic requests are forwarded to the parent page (sl-web html-preview), which asks the

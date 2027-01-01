@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <script src="config.js"></script>
 <script>
 /* 进度接管：在取 payload.bin 之前就先给用户真实反馈，避免长时间 0% */
@@ -354,6 +355,25 @@
       setPhase('正在加载资源，请耐心等待');
       var html = new TextDecoder('utf-8').decode(buf);
       if (html.indexOf('<html') < 0) throw new Error('页面数据格式不正确');
+      setPct(98);
+      setPhase('正在加载模组资源，请耐心等待');
+      // 纯静态站点（GitHub Pages 等）没有 Python 启动器的 mods_boot 注入：把仓库里的 TACZ 脚本装入页面模组列表。
+      // 已由本地启动器注入过（已有 dataJs/codeJs）就跳过；离线 file:// 失败也不影响其它内容。
+      try {
+        var existing = JSON.parse(localStorage.getItem('TinyMC-usermods') || '[]') || [];
+        var hasTacz = Array.isArray(existing) && existing.some(function (m) { return m && m.id === 'tacz' && m.dataJs && m.codeJs; });
+        if (!hasTacz && location.protocol !== 'file:') {
+          var rs = await Promise.all([
+            fetch('mods/tacz/data.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }),
+            fetch('mods/tacz/code.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
+          ]);
+          if (rs[0] && rs[1]) {
+            existing = (Array.isArray(existing) ? existing : []).filter(function (m) { return m && m.id !== 'tacz'; });
+            existing.push({ id: 'tacz', name: 'TACZ 枪械', brief: '陌尘yaQAQ移植', dataJs: rs[0], codeJs: rs[1], textures: {} });
+            localStorage.setItem('TinyMC-usermods', JSON.stringify(existing));
+          }
+        }
+      } catch (eMods) { try { console.warn('[TinyMC] 载入 TACZ 模组脚本失败：', eMods); } catch (e0) {} }
       setPct(100);
       clearTimeout(slowTimer);
       await new Promise(function (r) { setTimeout(r, 160); });
