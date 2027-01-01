@@ -239,7 +239,7 @@
     for (var i = 0; i < bonesArr.length; i++) {
       var b = bonesArr[i], nm = b.name;
       idx[nm] = b;
-      bones[nm] = { name: nm, parent: null, children: [], rot: [0,0,0], pos: [0,0,0], cubes: [],
+      bones[nm] = { name: nm, parent: null, children: [], rot: [0,0,0], pos: [0,0,0], cubes: [], poly: [],
         rawPivot: Array.isArray(b.pivot) ? b.pivot.slice(0, 3) : [0, 0, 0], isRoot: b.parent === undefined || b.parent === null };
       order.push(nm);
     }
@@ -337,6 +337,31 @@
       var cubes = raw.cubes || [];
       for (var ci = 0; ci < cubes.length; ci++) {
         try { part.cubes.push(buildCube(raw, cubes[ci])); } catch (eC) {}
+      }
+      // TACZ/Blockbench 网格模型：骨骼上的 poly_mesh（positions/normals/uvs/polys）不是 cubes，原逻辑漏掉会导致只显示手部方块
+      if (raw.poly_mesh && Array.isArray(raw.poly_mesh.positions) && Array.isArray(raw.poly_mesh.polys)) {
+        try {
+          var pm = raw.poly_mesh, pmPos = pm.positions, pmUv = pm.uvs || [], pmPolys = pm.polys;
+          var pv = raw.pivot || [0, 0, 0], normUv = pm.normalized_uvs !== false;
+          var polyList = [];
+          for (var pi = 0; pi < pmPolys.length; pi++) {
+            var q = pmPolys[pi]; if (!q || q.length < 3) continue;
+            // 每个角 [posIdx, normalIdx, uvIdx]（与 Blockbench Bedrock poly_mesh 导出顺序一致）
+            var c0 = q[0], c1 = q[1], c2 = q[2], c3 = q.length > 3 ? q[3] : q[2];
+            var corners = [c0, c1, c2, c3], pts = [], uv = [], ok = true;
+            for (var ck = 0; ck < 4; ck++) {
+              var ce = corners[ck] || corners[0];
+              var pp = pmPos[ce[0]];
+              if (!pp) { ok = false; break; }
+              pts.push([pp[0] - pv[0], -(pp[1] - pv[1]), pp[2] - pv[2]]);
+              var ui = ce.length > 2 ? ce[2] : ce[0];
+              var uu = pmUv[ui] || [0, 0];
+              uv.push([normUv ? uu[0] : (uu[0] / texW), normUv ? uu[1] : (uu[1] / texH)]);
+            }
+            if (ok) polyList.push({ pts: pts, uv: uv });
+          }
+          part.poly = polyList;
+        } catch (ePM) { part.poly = []; }
       }
     }
     return selfM;
@@ -724,15 +749,17 @@
     function walk(p, hid, ammoCtx) {
       var h = hid || !!hidden[p.name]; if (h) return;
       var bi = index[p.name], ammo = ammoCtx || !!AMMO_BONES[p.name];
+      function emitPoly(poly) {
+        var row = [bi, ammo ? 1 : 0];
+        for (var qi = 0; qi < 4; qi++) row.push(r4(poly.pts[qi][0] / 16), r4(poly.pts[qi][1] / 16), r4(poly.pts[qi][2] / 16));
+        for (var ui = 0; ui < 4; ui++) row.push(r4(poly.uv[ui][0]), r4(poly.uv[ui][1]));
+        polys.push(row);
+      }
       for (var ci = 0; ci < p.cubes.length; ci++) {
         var cube = p.cubes[ci];
-        for (var pi = 0; pi < cube.polys.length; pi++) {
-          var poly = cube.polys[pi], row = [bi, ammo ? 1 : 0];
-          for (var qi = 0; qi < 4; qi++) row.push(r4(poly.pts[qi][0] / 16), r4(poly.pts[qi][1] / 16), r4(poly.pts[qi][2] / 16));
-          for (var ui = 0; ui < 4; ui++) row.push(r4(poly.uv[ui][0]), r4(poly.uv[ui][1]));
-          polys.push(row);
-        }
+        for (var pi = 0; pi < cube.polys.length; pi++) emitPoly(cube.polys[pi]);
       }
+      if (p.poly && p.poly.length) for (var pmi = 0; pmi < p.poly.length; pmi++) emitPoly(p.poly[pmi]);
       for (var c = 0; c < p.children.length; c++) walk(p.children[c], h, ammo);
     }
     for (var r = 0; r < order.length; r++) if (order[r].parent === null || order[r].parent === undefined) walk(order[r], false, false);
@@ -804,8 +831,12 @@
       for (var si = 0; si < seq.length; si++) {
         var bn2 = seq[si]; if (!(bn2 in index)) continue;
         var bi3 = index[bn2], cubes = m.bones[bn2].cubes || [];
-        for (var ci2 = 0; ci2 < cubes.length; ci2++) for (var pi2 = 0; pi2 < cubes[ci2].polys.length; pi2++) {
-          var poly = cubes[ci2].polys[pi2], row = [bi3, 0];
+        var subPolys = [];
+        for (var ci2 = 0; ci2 < cubes.length; ci2++) for (var pi2 = 0; pi2 < cubes[ci2].polys.length; pi2++) subPolys.push(cubes[ci2].polys[pi2]);
+        var bPoly = m.bones[bn2].poly || [];
+        for (var pmi2 = 0; pmi2 < bPoly.length; pmi2++) subPolys.push(bPoly[pmi2]);
+        for (var spi = 0; spi < subPolys.length; spi++) {
+          var poly = subPolys[spi], row = [bi3, 0];
           for (var qi2 = 0; qi2 < 4; qi2++) row.push(r4(poly.pts[qi2][0] / 16), r4(poly.pts[qi2][1] / 16), r4(poly.pts[qi2][2] / 16));
           for (var ui2 = 0; ui2 < 4; ui2++) row.push(r4(poly.uv[ui2][0]), r4(poly.uv[ui2][1]));
           row.push(tag); ex.push(row);

@@ -262,14 +262,18 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
             return
         bi = index[p['name']]
         ammo = ammo_ctx or (p['name'] in AMMO_BONES)
+        def emit(poly):
+            row = [bi, 1 if ammo else 0]
+            for q in poly['pts']:
+                row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
+            for uv in poly['uv']:
+                row += [round(uv[0], 4), round(uv[1], 4)]
+            polys.append(row)
         for c in p['cubes']:
             for poly in c['polys']:
-                row = [bi, 1 if ammo else 0]
-                for q in poly['pts']:
-                    row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
-                for uv in poly['uv']:
-                    row += [round(uv[0], 4), round(uv[1], 4)]
-                polys.append(row)
+                emit(poly)
+        for poly in p.get('poly', []):
+            emit(poly)
         for ch in p['children']:
             walk(ch, h, ammo)
 
@@ -386,15 +390,18 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
             if bn not in index:
                 continue
             bi = index[bn]
+            sub_polys = []
             for cube in m.bones[bn].get('cubes', []):
-                for poly in cube['polys']:
-                    row = [bi, 0]
-                    for q in poly['pts']:
-                        row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
-                    for uv in poly['uv']:
-                        row += [round(uv[0], 4), round(uv[1], 4)]
-                    row.append(tag)
-                    ex.append(row)
+                sub_polys.extend(cube['polys'])
+            sub_polys.extend(m.bones[bn].get('poly', []))
+            for poly in sub_polys:
+                row = [bi, 0]
+                for q in poly['pts']:
+                    row += [round(q[0] / 16.0, 4), round(q[1] / 16.0, 4), round(q[2] / 16.0, 4)]
+                for uv in poly['uv']:
+                    row += [round(uv[0], 4), round(uv[1], 4)]
+                row.append(tag)
+                ex.append(row)
 
     for i, nm in enumerate(('mag_extended_1', 'mag_extended_2', 'mag_extended_3'), 1):
         emit_sub(nm, i)

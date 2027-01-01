@@ -55,7 +55,7 @@ class Model:
         idx = {}
         for b in bones:
             idx[b['name']] = b
-            self.bones[b['name']] = {'name': b['name'], 'parent': None, 'children': [], 'rot': [0, 0, 0], 'pos': [0, 0, 0], 'cubes': [],
+            self.bones[b['name']] = {'name': b['name'], 'parent': None, 'children': [], 'rot': [0, 0, 0], 'pos': [0, 0, 0], 'cubes': [], 'poly': [],
                                       'rawPivot': list(b.get('pivot') or [0, 0, 0])[:3], 'isRoot': b.get('parent') is None}
         for b in bones:
             name = b['name']
@@ -73,6 +73,32 @@ class Model:
                 c = self.build_cube(b, cube, idx)
                 if c:
                     part['cubes'].append(c)
+            pm = b.get('poly_mesh')
+            if isinstance(pm, dict) and isinstance(pm.get('positions'), list) and isinstance(pm.get('polys'), list):
+                pv = list(b.get('pivot') or [0, 0, 0])[:3]
+                norm_uv = pm.get('normalized_uvs', True) is not False
+                pm_pos = pm['positions']; pm_uv = pm.get('uvs') or []
+                out_polys = []
+                for q in pm['polys']:
+                    if not isinstance(q, list) or len(q) < 3:
+                        continue
+                    corners = [q[0], q[1], q[2], q[3] if len(q) > 3 else q[2]]
+                    pts = []; uvs = []; ok = True
+                    for ce in corners:
+                        try:
+                            pp = pm_pos[ce[0]]
+                        except Exception:
+                            ok = False; break
+                        pts.append([pp[0] - pv[0], -(pp[1] - pv[1]), pp[2] - pv[2]])
+                        ui = ce[2] if len(ce) > 2 else ce[0]
+                        try:
+                            uu = pm_uv[ui]
+                        except Exception:
+                            uu = [0, 0]
+                        uvs.append([uu[0] if norm_uv else uu[0] / self.texW, uu[1] if norm_uv else uu[1] / self.texH])
+                    if ok:
+                        out_polys.append({'pts': pts, 'uv': [(u[0], u[1]) for u in uvs]})
+                part['poly'] = out_polys
 
     def convert_pivot(self, bone, idx, i):
         pv = bone['pivot']
