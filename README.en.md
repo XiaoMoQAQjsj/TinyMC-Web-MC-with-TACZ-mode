@@ -18,7 +18,7 @@ English | [简体中文](README.md)
 
 Don't want to install Python? Open the GitHub Pages URL directly in your browser:
 
-**https://xiaomoqaqjsj.github.io/TinyMC-Web-MC-with-TACZ-mode/**
+**https://xiaomoqaqjsj.github.io/TinyMC_Web-MC-with-TACZ-mode/**
 
 - The online version supports single-player only; LAN multiplayer is not available.
 - On first launch, open **Mod settings → Re-import TaCZ (official jar)** in-game and choose an official TaCZ jar you legally own (1.2.0-hotfix2 recommended); assets are stored in your browser cache.
