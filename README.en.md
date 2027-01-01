@@ -14,20 +14,20 @@ English | [简体中文](README.md)
 
 ## Download
 
-- Ready-to-play package: https://aka.doubaocdn.com/s/aMRD8RDt9I
-- Source package: https://aka.doubaocdn.com/s/MrF6otsfWwA
+- Ready-to-play package: https://aka.doubaocdn.com/s/O6V8z4uwpx
+- Source package: https://aka.doubaocdn.com/s/EnAFcsMpfv
 
 ## Import and Run
 
 1. Unzip the package and keep all files in the same folder.
-2. Run `python import_tacz_resources.py` to import the official TaCZ jar; optionally run `python import_tacz_pack.py` to import addon packs. Both scripts start by asking for your language (English is the default; in English mode missing dependencies are installed directly from the official PyPI).
+2. Run `python import_tacz_resources.py` to import the official TaCZ jar; optionally run `python import_tacz_pack.py` to import addon packs. Both scripts start with `Choose your language / 请选择语言` (English is the default; in English mode missing dependencies are installed directly from the official PyPI, with no third-party mirrors).
 3. Run `python tinymc-lan-server.py` to start the game.
 
 Alternatively, start the game and use Mod Settings → TACZ to import the official jar in the browser (local unpack/parse, works offline). Note: page-import mode does not support LAN multiplayer; use folder script mode for LAN.
 
 ## License and Compliance
 
-- New code in this project: **AGPL-3.0-only**, see `LICENSE` and `LICENSES/AGPL-3.0.txt`.
+- New code in this project: **AGPL-3.0-only**, full license text in the source package's `LICENSE` and `LICENSES/AGPL-3.0.txt`.
 - TaCZ code: **GPL-3.0**; TaCZ assets: **CC BY-NC-ND 4.0**, copyright their authors.
 - This project distributes no original TaCZ assets and no third-party addon assets; users are responsible for legally owning and following the licenses of what they import.
 - **Commercial sale is prohibited.**

@@ -14,20 +14,20 @@
 
 ## 下载
 
-- 成品包：https://aka.doubaocdn.com/s/aMRD8RDt9I
-- 源码仓库包：https://aka.doubaocdn.com/s/MrF6otsfWwA
+- 成品包：https://aka.doubaocdn.com/s/O6V8z4uwpx
+- 源码仓库包：https://aka.doubaocdn.com/s/EnAFcsMpfv
 
 ## 导入与启动
 
 1. 解压成品包，保持所有文件在同一文件夹。
-2. 运行 `python import_tacz_resources.py` 导入官方 TaCZ jar；可选运行 `python import_tacz_pack.py` 导入拓展包。两个脚本启动时会先让你选择语言（默认 English；英文模式安装依赖直接使用官方 PyPI）。
+2. 运行 `python import_tacz_resources.py` 导入官方 TaCZ jar；可选运行 `python import_tacz_pack.py` 导入拓展包。两个脚本启动时会先让你选择语言 `Choose your language / 请选择语言`（默认 English；英文模式安装依赖直接使用官方 PyPI，不选第三方源）。
 3. 运行 `python tinymc-lan-server.py` 启动游戏。
 
 也可以直接启动后在游戏内「模组设置 → TACZ」中导入官方 jar（浏览器本地解压解析，离线可用）。注意：页面导入模式不支持局域网联机；需要联机请用文件夹脚本模式。
 
 ## 许可证与合规
 
-- 本项目新增代码：**AGPL-3.0-only**，全文见 `LICENSE` 与 `LICENSES/AGPL-3.0.txt`。
+- 本项目新增代码：**AGPL-3.0-only**，完整许可证见源码包内 `LICENSE` 与 `LICENSES/AGPL-3.0.txt`。
 - TaCZ 代码：**GPL-3.0**；TaCZ 素材：**CC BY-NC-ND 4.0**，版权归原作者。
 - 本项目不分发任何 TaCZ 原版素材及第三方拓展包素材；用户自行导入的内容需自行确认合法拥有并遵守相关协议。
 - **禁止任何形式的商业售卖。**
