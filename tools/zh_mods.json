@@ -1,0 +1,5792 @@
+[
+{
+"s": "沙漠之鹰",
+"file": "mods/tacz/code.js",
+"line": 56
+},
+{
+"s": "瞄具",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "枪口",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "枪托",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "握把",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "战术",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "弹匣",
+"file": "mods/tacz/code.js",
+"line": 196
+},
+{
+"s": "此枪不支持该导轨适配器",
+"file": "mods/tacz/code.js",
+"line": 267
+},
+{
+"s": "请先卸下当前瞄具再切换适配器",
+"file": "mods/tacz/code.js",
+"line": 272
+},
+{
+"s": "当前配件依赖导轨适配器，请先卸下配件",
+"file": "mods/tacz/code.js",
+"line": 274
+},
+{
+"s": "该瞄具不支持切换倍率",
+"file": "mods/tacz/code.js",
+"line": 362
+},
+{
+"s": "倍镜倍率：",
+"file": "mods/tacz/code.js",
+"line": 368
+},
+{
+"s": "弹药",
+"file": "mods/tacz/code.js",
+"line": 613
+},
+{
+"s": "这把枪",
+"file": "mods/tacz/code.js",
+"line": 634
+},
+{
+"s": " 需要 ",
+"file": "mods/tacz/code.js",
+"line": 635
+},
+{
+"s": "：背包 ",
+"file": "mods/tacz/code.js",
+"line": 635
+},
+{
+"s": " 发、弹药盒 ",
+"file": "mods/tacz/code.js",
+"line": 635
+},
+{
+"s": " 发",
+"file": "mods/tacz/code.js",
+"line": 635
+},
+{
+"s": "（有创造弹药盒，可直接无限供弹）",
+"file": "mods/tacz/code.js",
+"line": 636
+},
+{
+"s": "；背包里放的是 ",
+"file": "mods/tacz/code.js",
+"line": 642
+},
+{
+"s": "（弹种不对）",
+"file": "mods/tacz/code.js",
+"line": 642
+},
+{
+"s": "弹药库",
+"file": "mods/tacz/code.js",
+"line": 651
+},
+{
+"s": "：已指定为创造弹药盒弹种",
+"file": "mods/tacz/code.js",
+"line": 707
+},
+{
+"s": "弹药盒内已有其他弹药，先用空或取出",
+"file": "mods/tacz/code.js",
+"line": 709
+},
+{
+"s": "弹药盒已满（",
+"file": "mods/tacz/code.js",
+"line": 711
+},
+{
+"s": " 发）",
+"file": "mods/tacz/code.js",
+"line": 711
+},
+{
+"s": "已存入 ",
+"file": "mods/tacz/code.js",
+"line": 715
+},
+{
+"s": "全类型创造弹药盒：无需指定弹种，可直接供弹",
+"file": "mods/tacz/code.js",
+"line": 719
+},
+{
+"s": "请在弹药盒放入一种弹药进行指定",
+"file": "mods/tacz/code.js",
+"line": 720
+},
+{
+"s": "创造弹药盒：取出 ",
+"file": "mods/tacz/code.js",
+"line": 724
+},
+{
+"s": "弹药盒是空的",
+"file": "mods/tacz/code.js",
+"line": 726
+},
+{
+"s": "已取出 ",
+"file": "mods/tacz/code.js",
+"line": 731
+},
+{
+"s": "全类型创造弹药盒无需补充",
+"file": "mods/tacz/code.js",
+"line": 741
+},
+{
+"s": "请在弹药盒放入一种弹药进行指定",
+"file": "mods/tacz/code.js",
+"line": 742
+},
+{
+"s": "创造弹药盒：已补满（无限供应）",
+"file": "mods/tacz/code.js",
+"line": 743
+},
+{
+"s": "弹药盒已满",
+"file": "mods/tacz/code.js",
+"line": 745
+},
+{
+"s": "补充失败，无该种类库存",
+"file": "mods/tacz/code.js",
+"line": 747
+},
+{
+"s": "已拾取 ",
+"file": "mods/tacz/code.js",
+"line": 749
+},
+{
+"s": "创造弹药盒不能退回弹药库",
+"file": "mods/tacz/code.js",
+"line": 753
+},
+{
+"s": "弹药盒是空的",
+"file": "mods/tacz/code.js",
+"line": 754
+},
+{
+"s": "弹药库已满或类型已达上限",
+"file": "mods/tacz/code.js",
+"line": 757
+},
+{
+"s": "已卸载 ",
+"file": "mods/tacz/code.js",
+"line": 759
+},
+{
+"s": " 至弹药库",
+"file": "mods/tacz/code.js",
+"line": 759
+},
+{
+"s": "机瞄（无瞄具）灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1008
+},
+{
+"s": "红点 / 全息灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1008
+},
+{
+"s": "2 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1009
+},
+{
+"s": "3 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1009
+},
+{
+"s": "4 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1009
+},
+{
+"s": "6 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1010
+},
+{
+"s": "8 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1010
+},
+{
+"s": "10 倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1010
+},
+{
+"s": "未安装任何瞄具、使用枪械自带机械瞄具时的开镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1013
+},
+{
+"s": "红点、全息、反射式瞄具等低倍无放大瞄具共用此项（含 UH-1、APM4s、ACRO 等）",
+"file": "mods/tacz/code.js",
+"line": 1014
+},
+{
+"s": "2 倍镜基准档（2x~3x 之间按倍率线性混合到 3 倍档）",
+"file": "mods/tacz/code.js",
+"line": 1015
+},
+{
+"s": "3 倍镜基准档（3x~4x 之间按倍率线性混合到 4 倍档）",
+"file": "mods/tacz/code.js",
+"line": 1016
+},
+{
+"s": "4 倍镜基准档（4x~6x 之间按倍率线性混合到 6 倍档）",
+"file": "mods/tacz/code.js",
+"line": 1017
+},
+{
+"s": "6 倍镜基准档（6x~8x 之间按倍率线性混合到 8 倍档）",
+"file": "mods/tacz/code.js",
+"line": 1018
+},
+{
+"s": "8 倍镜基准档（8x 以上按倍率线性混合到 10 倍档）",
+"file": "mods/tacz/code.js",
+"line": 1019
+},
+{
+"s": "10 倍及以上倍镜档位",
+"file": "mods/tacz/code.js",
+"line": 1020
+},
+{
+"s": "TACZ 枪械（试验）",
+"file": "mods/tacz/code.js",
+"line": 1134
+},
+{
+"s": "枪械模组设置 · 渲染分辨率 / 按钮布局 / 开镜等",
+"file": "mods/tacz/code.js",
+"line": 1135
+},
+{
+"s": "TACZ 枪械模组的设置。",
+"file": "mods/tacz/code.js",
+"line": 1136
+},
+{
+"s": "触屏按钮（开火/装填/检视/开火模式/改枪/开镜/交互/调倍）和右下角弹药显示（弹匣数/备弹/枪械图标/开火模式）可以在下面自定义位置和大小；PC 模式下虚拟按钮会自动隐藏，弹药显示在 PC 与触屏均生效。",
+"file": "mods/tacz/code.js",
+"line": 1136
+},
+{
+"s": "枪械渲染分辨率：",
+"file": "mods/tacz/code.js",
+"line": 1138
+},
+{
+"s": "（跟随屏幕）",
+"file": "mods/tacz/code.js",
+"line": 1138
+},
+{
+"s": "拖动滑块调整 15%~100%；100% 按屏幕实际像素渲染（默认），固定不自动变化",
+"file": "mods/tacz/code.js",
+"line": 1139
+},
+{
+"s": "镜内放大分辨率：",
+"file": "mods/tacz/code.js",
+"line": 1144
+},
+{
+"s": "（跟随屏幕）",
+"file": "mods/tacz/code.js",
+"line": 1144
+},
+{
+"s": "拖动滑块调整 25%~200%；100%（默认）按屏幕放大区域实际像素渲染；调低更快、调高更清晰",
+"file": "mods/tacz/code.js",
+"line": 1145
+},
+{
+"s": "HUD 提示/字幕：",
+"file": "mods/tacz/code.js",
+"line": 1151
+},
+{
+"s": "开启",
+"file": "mods/tacz/code.js",
+"line": 1151
+},
+{
+"s": "关闭",
+"file": "mods/tacz/code.js",
+"line": 1151
+},
+{
+"s": "在物品栏上方原位显示 TACZ 提示/字幕（默认开启，单条覆盖不堆叠）；关闭后不再显示这些提示。点击切换。",
+"file": "mods/tacz/code.js",
+"line": 1152
+},
+{
+"s": "镜内放大：",
+"file": "mods/tacz/code.js",
+"line": 1154
+},
+{
+"s": "开启",
+"file": "mods/tacz/code.js",
+"line": 1154
+},
+{
+"s": "关闭",
+"file": "mods/tacz/code.js",
+"line": 1154
+},
+{
+"s": "倍镜开镜时只放大镜片内画面、镜外保持正常视野（兼容光影）；关闭则回退整屏 FOV 放大。点击切换，旧配置默认开启。",
+"file": "mods/tacz/code.js",
+"line": 1155
+},
+{
+"s": "音频自检（原版时间轴）",
+"file": "mods/tacz/code.js",
+"line": 1157
+},
+{
+"s": "逐项检查原版音效预加载、时间轴 cue 数量与失败文件，并在日志里输出完整明细",
+"file": "mods/tacz/code.js",
+"line": 1157
+},
+{
+"s": "查看最近音频日志",
+"file": "mods/tacz/code.js",
+"line": 1158
+},
+{
+"s": "显示最近 40 条音频播放/时间轴/预加载日志（同时输出到浏览器控制台 [TACZ音频]）",
+"file": "mods/tacz/code.js",
+"line": 1158
+},
+{
+"s": "设置倍镜灵敏度",
+"file": "mods/tacz/code.js",
+"line": 1162
+},
+{
+"s": "分倍镜独立灵敏度（机瞄 / 红点全息 / 2x~10x）；100% = 原版 TACZ 默认",
+"file": "mods/tacz/code.js",
+"line": 1163
+},
+{
+"s": "100% 为原版 TACZ 的倍镜灵敏度：开镜后仍按原版公式（MDV133，距离系数 1.33）随视野缩小自动降低视角速度；下面的滑块在此基础上的按倍率单独放大或缩小（0%~200%）。",
+"file": "mods/tacz/code.js",
+"line": 1165
+},
+{
+"s": "倍率介于两档之间时按线性混合（例如 4.25x 取 4x 与 6x 之间的值，8.25x 取 8x 与 10x 之间的值）；红点、全息等反射式瞄具共用「红点 / 全息」一项。",
+"file": "mods/tacz/code.js",
+"line": 1166
+},
+{
+"s": "触屏视角拖动与 PC 鼠标视角共用同一套倍镜灵敏度；修改后立即生效并自动保存。",
+"file": "mods/tacz/code.js",
+"line": 1167
+},
+{
+"s": "恢复默认倍镜灵敏度（全部 100%）",
+"file": "mods/tacz/code.js",
+"line": 1179
+},
+{
+"s": "把所有倍镜、红点和机瞄灵敏度恢复为原版 TACZ 默认的 100%",
+"file": "mods/tacz/code.js",
+"line": 1179
+},
+{
+"s": "TACZ 按钮与弹药显示",
+"file": "mods/tacz/code.js",
+"line": 1186
+},
+{
+"s": "自定义 TACZ 按钮/弹药显示",
+"file": "mods/tacz/code.js",
+"line": 1187
+},
+{
+"s": "拖动 TACZ 按钮或弹药显示框换位置；点一个后用 － / ＋ 调大小（弹药显示也可调透明度/隐藏）；保存后立即生效，弹药显示在 PC 与触屏均生效",
+"file": "mods/tacz/code.js",
+"line": 1188
+},
+{
+"s": "开火",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "装填",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "检视",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "开火模式",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "改枪",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "开镜",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "交互",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "调倍",
+"file": "mods/tacz/code.js",
+"line": 1190
+},
+{
+"s": "弹药显示",
+"file": "mods/tacz/code.js",
+"line": 1192
+},
+{
+"s": "靶子命中  - ",
+"file": "mods/tacz/code.js",
+"line": 1399
+},
+{
+"s": "命中 ",
+"file": "mods/tacz/code.js",
+"line": 1424
+},
+{
+"s": "[TACZ音频]",
+"file": "mods/tacz/code.js",
+"line": 1705
+},
+{
+"s": "无可用的 WebAudio/HTMLAudio",
+"file": "mods/tacz/code.js",
+"line": 1838
+},
+{
+"s": "预加载文件：",
+"file": "mods/tacz/code.js",
+"line": 1968
+},
+{
+"s": " 个  已就绪：",
+"file": "mods/tacz/code.js",
+"line": 1968
+},
+{
+"s": "  加载中：",
+"file": "mods/tacz/code.js",
+"line": 1968
+},
+{
+"s": "  失败：",
+"file": "mods/tacz/code.js",
+"line": 1968
+},
+{
+"s": "  当前活跃：",
+"file": "mods/tacz/code.js",
+"line": 1969
+},
+{
+"s": "  未匹配：",
+"file": "mods/tacz/code.js",
+"line": 1969
+},
+{
+"s": "无",
+"file": "mods/tacz/code.js",
+"line": 1969
+},
+{
+"s": "原版时间轴 cue 总数：",
+"file": "mods/tacz/code.js",
+"line": 1970
+},
+{
+"s": "自检失败：",
+"file": "mods/tacz/code.js",
+"line": 1973
+},
+{
+"s": "TACZ 音频自检",
+"file": "mods/tacz/code.js",
+"line": 1974
+},
+{
+"s": "查看日志",
+"file": "mods/tacz/code.js",
+"line": 1974
+},
+{
+"s": "关闭",
+"file": "mods/tacz/code.js",
+"line": 1974
+},
+{
+"s": " 失败",
+"file": "mods/tacz/code.js",
+"line": 1984
+},
+{
+"s": " 失败",
+"file": "mods/tacz/code.js",
+"line": 1985
+},
+{
+"s": "（暂无日志）",
+"file": "mods/tacz/code.js",
+"line": 1990
+},
+{
+"s": "TACZ 音频日志（最近 ",
+"file": "mods/tacz/code.js",
+"line": 1991
+},
+{
+"s": " 条，完整日志见控制台 [TACZ音频]）",
+"file": "mods/tacz/code.js",
+"line": 1991
+},
+{
+"s": "音频自检",
+"file": "mods/tacz/code.js",
+"line": 1991
+},
+{
+"s": "关闭",
+"file": "mods/tacz/code.js",
+"line": 1991
+},
+{
+"s": "近战命中 ",
+"file": "mods/tacz/code.js",
+"line": 2088
+},
+{
+"s": "弹匣已空",
+"file": "mods/tacz/code.js",
+"line": 2152
+},
+{
+"s": "装填失败：无法扣除备用弹药",
+"file": "mods/tacz/code.js",
+"line": 2232
+},
+{
+"s": "没有备用弹药（背包和弹药盒里都没有该弹种）",
+"file": "mods/tacz/code.js",
+"line": 2247
+},
+{
+"s": "加特林直接使用背包弹药，无需换弹",
+"file": "mods/tacz/code.js",
+"line": 2248
+},
+{
+"s": "弹匣已满",
+"file": "mods/tacz/code.js",
+"line": 2251
+},
+{
+"s": "没有备用弹药（",
+"file": "mods/tacz/code.js",
+"line": 2254
+},
+{
+"s": "子弹",
+"file": "mods/tacz/code.js",
+"line": 2254
+},
+{
+"s": "弹匣已空",
+"file": "mods/tacz/code.js",
+"line": 2466
+},
+{
+"s": "全自动",
+"file": "mods/tacz/code.js",
+"line": 2469
+},
+{
+"s": "半自动",
+"file": "mods/tacz/code.js",
+"line": 2469
+},
+{
+"s": "点射",
+"file": "mods/tacz/code.js",
+"line": 2469
+},
+{
+"s": " 只有",
+"file": "mods/tacz/code.js",
+"line": 2473
+},
+{
+"s": "开火模式：",
+"file": "mods/tacz/code.js",
+"line": 2487
+},
+{
+"s": "特殊效果",
+"file": "mods/tacz/code.js",
+"line": 2659
+},
+{
+"s": "伤害",
+"file": "mods/tacz/code.js",
+"line": 2663
+},
+{
+"s": "射速",
+"file": "mods/tacz/code.js",
+"line": 2663
+},
+{
+"s": "腰射扩散",
+"file": "mods/tacz/code.js",
+"line": 2663
+},
+{
+"s": "瞄准精度",
+"file": "mods/tacz/code.js",
+"line": 2663
+},
+{
+"s": "优势射程",
+"file": "mods/tacz/code.js",
+"line": 2664
+},
+{
+"s": "后坐力",
+"file": "mods/tacz/code.js",
+"line": 2664
+},
+{
+"s": "开镜时间",
+"file": "mods/tacz/code.js",
+"line": 2664
+},
+{
+"s": "重量",
+"file": "mods/tacz/code.js",
+"line": 2664
+},
+{
+"s": "穿甲",
+"file": "mods/tacz/code.js",
+"line": 2665
+},
+{
+"s": "爆头",
+"file": "mods/tacz/code.js",
+"line": 2665
+},
+{
+"s": "弹速",
+"file": "mods/tacz/code.js",
+"line": 2665
+},
+{
+"s": "穿透",
+"file": "mods/tacz/code.js",
+"line": 2665
+},
+{
+"s": "扩容等级 ",
+"file": "mods/tacz/code.js",
+"line": 2666
+},
+{
+"s": "（弹匣 ",
+"file": "mods/tacz/code.js",
+"line": 2666
+},
+{
+"s": " 发）",
+"file": "mods/tacz/code.js",
+"line": 2666
+},
+{
+"s": "消音：使用消音开火音效",
+"file": "mods/tacz/code.js",
+"line": 2667
+},
+{
+"s": "已安装 · 点击可卸载（右上 ×）",
+"file": "mods/tacz/code.js",
+"line": 2668
+},
+{
+"s": "点击安装到该槽位",
+"file": "mods/tacz/code.js",
+"line": 2668
+},
+{
+"s": "导轨适配器：",
+"file": "mods/tacz/code.js",
+"line": 2720
+},
+{
+"s": "无",
+"file": "mods/tacz/code.js",
+"line": 2720
+},
+{
+"s": "该配件不适用于此枪",
+"file": "mods/tacz/code.js",
+"line": 2745
+},
+{
+"s": "当前导轨适配器不支持该瞄具，请先切换适配器",
+"file": "mods/tacz/code.js",
+"line": 2751
+},
+{
+"s": "背包已满，无法更换配件",
+"file": "mods/tacz/code.js",
+"line": 2760
+},
+{
+"s": "背包中没有该配件：",
+"file": "mods/tacz/code.js",
+"line": 2765
+},
+{
+"s": "背包中没有该配件：",
+"file": "mods/tacz/code.js",
+"line": 2767
+},
+{
+"s": "更换",
+"file": "mods/tacz/code.js",
+"line": 2778
+},
+{
+"s": "安装",
+"file": "mods/tacz/code.js",
+"line": 2778
+},
+{
+"s": "配件：",
+"file": "mods/tacz/code.js",
+"line": 2778
+},
+{
+"s": "背包已满，无法卸下配件",
+"file": "mods/tacz/code.js",
+"line": 2789
+},
+{
+"s": "已卸载：",
+"file": "mods/tacz/code.js",
+"line": 2802
+},
+{
+"s": "此枪没有「",
+"file": "mods/tacz/code.js",
+"line": 2841
+},
+{
+"s": "」槽位",
+"file": "mods/tacz/code.js",
+"line": 2841
+},
+{
+"s": "开火模式",
+"file": "mods/tacz/code.js",
+"line": 2961
+},
+{
+"s": "全自动",
+"file": "mods/tacz/code.js",
+"line": 2961
+},
+{
+"s": "点射",
+"file": "mods/tacz/code.js",
+"line": 2961
+},
+{
+"s": "半自动",
+"file": "mods/tacz/code.js",
+"line": 2961
+},
+{
+"s": " (仅半自动)",
+"file": "mods/tacz/code.js",
+"line": 2961
+},
+{
+"s": "弹匣容量",
+"file": "mods/tacz/code.js",
+"line": 2962
+},
+{
+"s": "伤害",
+"file": "mods/tacz/code.js",
+"line": 2963
+},
+{
+"s": "射速 RPM",
+"file": "mods/tacz/code.js",
+"line": 2964
+},
+{
+"s": "优势射程",
+"file": "mods/tacz/code.js",
+"line": 2965
+},
+{
+"s": "瞄准精度",
+"file": "mods/tacz/code.js",
+"line": 2966
+},
+{
+"s": "腰射扩散",
+"file": "mods/tacz/code.js",
+"line": 2967
+},
+{
+"s": "移动扩散",
+"file": "mods/tacz/code.js",
+"line": 2968
+},
+{
+"s": "潜行扩散",
+"file": "mods/tacz/code.js",
+"line": 2969
+},
+{
+"s": "趴下扩散",
+"file": "mods/tacz/code.js",
+"line": 2970
+},
+{
+"s": "垂直后坐力",
+"file": "mods/tacz/code.js",
+"line": 2971
+},
+{
+"s": "水平后坐力",
+"file": "mods/tacz/code.js",
+"line": 2972
+},
+{
+"s": "开镜时间",
+"file": "mods/tacz/code.js",
+"line": 2973
+},
+{
+"s": "跑射延迟",
+"file": "mods/tacz/code.js",
+"line": 2974
+},
+{
+"s": "穿甲倍率",
+"file": "mods/tacz/code.js",
+"line": 2975
+},
+{
+"s": "爆头倍率",
+"file": "mods/tacz/code.js",
+"line": 2976
+},
+{
+"s": "弹速",
+"file": "mods/tacz/code.js",
+"line": 2977
+},
+{
+"s": "重量",
+"file": "mods/tacz/code.js",
+"line": 2978
+},
+{
+"s": "模型加载中…",
+"file": "mods/tacz/code.js",
+"line": 3010
+},
+{
+"s": "适配器：",
+"file": "mods/tacz/code.js",
+"line": 3020
+},
+{
+"s": "无",
+"file": "mods/tacz/code.js",
+"line": 3020
+},
+{
+"s": "　点击切换",
+"file": "mods/tacz/code.js",
+"line": 3020
+},
+{
+"s": "导轨适配器",
+"file": "mods/tacz/code.js",
+"line": 3021
+},
+{
+"s": "按原版槽位适配器切换：无 / 低 / 中 / 高等",
+"file": "mods/tacz/code.js",
+"line": 3021
+},
+{
+"s": "隐藏属性图表 ▲",
+"file": "mods/tacz/code.js",
+"line": 3033
+},
+{
+"s": "显示属性图表 ▼",
+"file": "mods/tacz/code.js",
+"line": 3033
+},
+{
+"s": "原始属性图表",
+"file": "mods/tacz/code.js",
+"line": 3034
+},
+{
+"s": "白条为基础值；绿色=提升，红色=降低",
+"file": "mods/tacz/code.js",
+"line": 3034
+},
+{
+"s": "当前：",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": "已装配配件",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": "原厂配置",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": "  伤害 ",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": "  弹匣 ",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": " 发",
+"file": "mods/tacz/code.js",
+"line": 3063
+},
+{
+"s": "（此枪不适用）",
+"file": "mods/tacz/code.js",
+"line": 3087
+},
+{
+"s": "当前：",
+"file": "mods/tacz/code.js",
+"line": 3088
+},
+{
+"s": " · 点 × 可卸载",
+"file": "mods/tacz/code.js",
+"line": 3088
+},
+{
+"s": "点击查看 ",
+"file": "mods/tacz/code.js",
+"line": 3089
+},
+{
+"s": " 个可用配件",
+"file": "mods/tacz/code.js",
+"line": 3089
+},
+{
+"s": "第 ",
+"file": "mods/tacz/code.js",
+"line": 3097
+},
+{
+"s": " 页",
+"file": "mods/tacz/code.js",
+"line": 3097
+},
+{
+"s": "无可用配件",
+"file": "mods/tacz/code.js",
+"line": 3097
+},
+{
+"s": "上一页",
+"file": "mods/tacz/code.js",
+"line": 3110
+},
+{
+"s": "点击翻页",
+"file": "mods/tacz/code.js",
+"line": 3110
+},
+{
+"s": "已经是第一页",
+"file": "mods/tacz/code.js",
+"line": 3110
+},
+{
+"s": "下一页",
+"file": "mods/tacz/code.js",
+"line": 3111
+},
+{
+"s": "点击翻页",
+"file": "mods/tacz/code.js",
+"line": 3111
+},
+{
+"s": "已经是最后一页",
+"file": "mods/tacz/code.js",
+"line": 3111
+},
+{
+"s": "卸载 ",
+"file": "mods/tacz/code.js",
+"line": 3133
+},
+{
+"s": "点击卸下该槽位配件",
+"file": "mods/tacz/code.js",
+"line": 3133
+},
+{
+"s": "返回",
+"file": "mods/tacz/code.js",
+"line": 3140
+},
+{
+"s": "手上没有枪",
+"file": "mods/tacz/code.js",
+"line": 3154
+},
+{
+"s": "改枪界面不可用",
+"file": "mods/tacz/code.js",
+"line": 3156
+},
+{
+"s": "动作中，稍后再改枪",
+"file": "mods/tacz/code.js",
+"line": 3157
+},
+{
+"s": "改枪界面不可用（缺少 Screen 类）",
+"file": "mods/tacz/code.js",
+"line": 3159
+},
+{
+"s": "[TACZ枪械资源] 加载失败",
+"file": "mods/tacz/code.js",
+"line": 3380
+},
+{
+"s": "[TACZ配件模型] 加载失败",
+"file": "mods/tacz/code.js",
+"line": 3549
+},
+{
+"s": "开火",
+"file": "mods/tacz/code.js",
+"line": 6387
+},
+{
+"s": "装填",
+"file": "mods/tacz/code.js",
+"line": 6387
+},
+{
+"s": "检视",
+"file": "mods/tacz/code.js",
+"line": 6387
+},
+{
+"s": "全自动",
+"file": "mods/tacz/code.js",
+"line": 6388
+},
+{
+"s": "点射",
+"file": "mods/tacz/code.js",
+"line": 6388
+},
+{
+"s": "半自动",
+"file": "mods/tacz/code.js",
+"line": 6388
+},
+{
+"s": "改枪",
+"file": "mods/tacz/code.js",
+"line": 6388
+},
+{
+"s": "关镜",
+"file": "mods/tacz/code.js",
+"line": 6389
+},
+{
+"s": "开镜",
+"file": "mods/tacz/code.js",
+"line": 6389
+},
+{
+"s": "交互",
+"file": "mods/tacz/code.js",
+"line": 6389
+},
+{
+"s": "调倍",
+"file": "mods/tacz/code.js",
+"line": 6389
+},
+{
+"s": "手枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "狙击枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "射手步枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "步枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "霰弹枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "冲锋枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "重型武器",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "机枪",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "杂项",
+"file": "mods/tacz/code.js",
+"line": 6413
+},
+{
+"s": "瞄具",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "枪口组件",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "枪托",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "握把",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "扩容弹匣",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "激光指示器",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "导轨适配器",
+"file": "mods/tacz/code.js",
+"line": 6414
+},
+{
+"s": "弹药",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "个人防卫弹药",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "中/全威力步枪弹药",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "大口径专用弹药",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "爆炸物与发射体",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "霰弹弹药",
+"file": "mods/tacz/code.js",
+"line": 6415
+},
+{
+"s": "TaCZ枪械工作台",
+"file": "mods/tacz/code.js",
+"line": 6417
+},
+{
+"s": "TaCZ配件工作台",
+"file": "mods/tacz/code.js",
+"line": 6417
+},
+{
+"s": "TaCZ弹药装配台",
+"file": "mods/tacz/code.js",
+"line": 6417
+},
+{
+"s": "材料不足：",
+"file": "mods/tacz/code.js",
+"line": 6489
+},
+{
+"s": " 需要 ",
+"file": "mods/tacz/code.js",
+"line": 6489
+},
+{
+"s": "，背包只有 ",
+"file": "mods/tacz/code.js",
+"line": 6489
+},
+{
+"s": "制作失败：无法扣除 ",
+"file": "mods/tacz/code.js",
+"line": 6496
+},
+{
+"s": "制作完成：",
+"file": "mods/tacz/code.js",
+"line": 6500
+},
+{
+"s": "TaCZ 工作台",
+"file": "mods/tacz/code.js",
+"line": 6517
+},
+{
+"s": "创造：免费制作",
+"file": "mods/tacz/code.js",
+"line": 6518
+},
+{
+"s": "生存：消耗材料",
+"file": "mods/tacz/code.js",
+"line": 6518
+},
+{
+"s": "这个分类暂时没有配方",
+"file": "mods/tacz/code.js",
+"line": 6566
+},
+{
+"s": "‹上页",
+"file": "mods/tacz/code.js",
+"line": 6572
+},
+{
+"s": "下页›",
+"file": "mods/tacz/code.js",
+"line": 6573
+},
+{
+"s": " 共",
+"file": "mods/tacz/code.js",
+"line": 6574
+},
+{
+"s": "产出 ×",
+"file": "mods/tacz/code.js",
+"line": 6589
+},
+{
+"s": " · 免费",
+"file": "mods/tacz/code.js",
+"line": 6589
+},
+{
+"s": "所需材料",
+"file": "mods/tacz/code.js",
+"line": 6590
+},
+{
+"s": "…另 ",
+"file": "mods/tacz/code.js",
+"line": 6602
+},
+{
+"s": " 种",
+"file": "mods/tacz/code.js",
+"line": 6602
+},
+{
+"s": "免费制作",
+"file": "mods/tacz/code.js",
+"line": 6610
+},
+{
+"s": "制作 ×",
+"file": "mods/tacz/code.js",
+"line": 6610
+},
+{
+"s": "材料不足",
+"file": "mods/tacz/code.js",
+"line": 6610
+},
+{
+"s": "请选择左侧配方",
+"file": "mods/tacz/code.js",
+"line": 6619
+},
+{
+"s": "工作台界面不可用",
+"file": "mods/tacz/code.js",
+"line": 6660
+},
+{
+"s": "工作台界面不可用",
+"file": "mods/tacz/code.js",
+"line": 6662
+},
+{
+"s": "弹药库",
+"file": "mods/tacz/code.js",
+"line": 6688
+},
+{
+"s": "背包里没有 ",
+"file": "mods/tacz/code.js",
+"line": 6698
+},
+{
+"s": "弹药库已满（或 27 种弹药类型已用尽）",
+"file": "mods/tacz/code.js",
+"line": 6700
+},
+{
+"s": "弹药库已满",
+"file": "mods/tacz/code.js",
+"line": 6703
+},
+{
+"s": "扣除失败：背包弹药不足",
+"file": "mods/tacz/code.js",
+"line": 6705
+},
+{
+"s": "已存入 ",
+"file": "mods/tacz/code.js",
+"line": 6707
+},
+{
+"s": "弹药库没有 ",
+"file": "mods/tacz/code.js",
+"line": 6712
+},
+{
+"s": "取出失败",
+"file": "mods/tacz/code.js",
+"line": 6716
+},
+{
+"s": "已取出 ",
+"file": "mods/tacz/code.js",
+"line": 6717
+},
+{
+"s": "弹药库",
+"file": "mods/tacz/code.js",
+"line": 6732
+},
+{
+"s": "容量 ",
+"file": "mods/tacz/code.js",
+"line": 6734
+},
+{
+"s": " 组 · 种类 ",
+"file": "mods/tacz/code.js",
+"line": 6734
+},
+{
+"s": "库",
+"file": "mods/tacz/code.js",
+"line": 6763
+},
+{
+"s": "背",
+"file": "mods/tacz/code.js",
+"line": 6764
+},
+{
+"s": "‹上页",
+"file": "mods/tacz/code.js",
+"line": 6771
+},
+{
+"s": "下页›",
+"file": "mods/tacz/code.js",
+"line": 6772
+},
+{
+"s": " 共",
+"file": "mods/tacz/code.js",
+"line": 6773
+},
+{
+"s": "每格堆叠 ",
+"file": "mods/tacz/code.js",
+"line": 6786
+},
+{
+"s": " 发",
+"file": "mods/tacz/code.js",
+"line": 6786
+},
+{
+"s": "库存：",
+"file": "mods/tacz/code.js",
+"line": 6787
+},
+{
+"s": " 发（",
+"file": "mods/tacz/code.js",
+"line": 6787
+},
+{
+"s": " 组）",
+"file": "mods/tacz/code.js",
+"line": 6787
+},
+{
+"s": "背包：",
+"file": "mods/tacz/code.js",
+"line": 6788
+},
+{
+"s": " 发",
+"file": "mods/tacz/code.js",
+"line": 6788
+},
+{
+"s": "还能存入：",
+"file": "mods/tacz/code.js",
+"line": 6789
+},
+{
+"s": " 发",
+"file": "mods/tacz/code.js",
+"line": 6789
+},
+{
+"s": "存入 1 组",
+"file": "mods/tacz/code.js",
+"line": 6791
+},
+{
+"s": "存入全部",
+"file": "mods/tacz/code.js",
+"line": 6791
+},
+{
+"s": "取出 1 组",
+"file": "mods/tacz/code.js",
+"line": 6792
+},
+{
+"s": "取出全部",
+"file": "mods/tacz/code.js",
+"line": 6792
+},
+{
+"s": "手持弹药盒右键弹药库：普通右键补满 / 潜行右键退回",
+"file": "mods/tacz/code.js",
+"line": 6809
+},
+{
+"s": "弹药库界面不可用",
+"file": "mods/tacz/code.js",
+"line": 6844
+},
+{
+"s": "弹药库界面不可用",
+"file": "mods/tacz/code.js",
+"line": 6846
+},
+{
+"s": "请手持枪械再对弹药库使用交互键",
+"file": "mods/tacz/code.js",
+"line": 6864
+},
+{
+"s": "缺少该弹药库存",
+"file": "mods/tacz/code.js",
+"line": 6870
+},
+{
+"s": "已拾取 ",
+"file": "mods/tacz/code.js",
+"line": 6873
+},
+{
+"s": "当前没有手持 TACZ 枪",
+"file": "mods/tacz/code.js",
+"line": 6879
+},
+{
+"s": "[TACZ] 注册方块交互失败",
+"file": "mods/tacz/code.js",
+"line": 6905
+},
+{
+"s": "[TACZ] 注册物品交互失败",
+"file": "mods/tacz/code.js",
+"line": 6906
+},
+{
+"s": "弹药库",
+"file": "mods/tacz/code.js",
+"line": 6926
+},
+{
+"s": "：物品栏内右键弹药存入 / 右键空格取出；对弹药库右键补满、潜行右键退回",
+"file": "mods/tacz/code.js",
+"line": 6935
+},
+{
+"s": "：可手持配件物品，在改枪界面选择对应槽位安装",
+"file": "mods/tacz/code.js",
+"line": 6954
+},
+{
+"s": "：导轨适配器，用于连接瞄具与枪械导轨",
+"file": "mods/tacz/code.js",
+"line": 6962
+},
+{
+"s": "弹药 ",
+"file": "mods/tacz/code.js",
+"line": 6969
+},
+{
+"s": "：枪械弹药，装填时自动从背包消耗",
+"file": "mods/tacz/code.js",
+"line": 6969
+},
+{
+"s": "装填（TACZ）",
+"file": "mods/tacz/code.js",
+"line": 6979
+},
+{
+"s": "检视（TACZ）",
+"file": "mods/tacz/code.js",
+"line": 6980
+},
+{
+"s": "切换倍率（TACZ）",
+"file": "mods/tacz/code.js",
+"line": 6981
+},
+{
+"s": "开火模式（TACZ）",
+"file": "mods/tacz/code.js",
+"line": 6982
+},
+{
+"s": "改枪界面（TACZ）",
+"file": "mods/tacz/code.js",
+"line": 6983
+},
+{
+"s": "交互键（TACZ 弹药库拾取）",
+"file": "mods/tacz/code.js",
+"line": 6984
+},
+{
+"s": "永恒枪械工坊：Zero",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AA12 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AK-12 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AK-74M 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AUG 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "B93R 冲锋手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "CZ 75 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "DB-4 乌萨斯",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "DB-2 杜林人",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".357 黄金沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "FN EVOLYS 机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "FN FAL 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "G36K 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "格洛克 17 手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "H.C.A.R “重型反突击步枪”",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "HK-416A5 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "G3 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MK23 进攻手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MP5A5 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MP7A1 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "HM50B .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "毛瑟 KAR98K 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".30-06 孤星 手炮",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M1014 战斗霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M107 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M16A1 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M16A4 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "温彻斯特 1866 杠杆步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M1897 “堑壕清扫者”",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M1911 手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M249 机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M320 榴弹发射器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M4A1 卡宾枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M700 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M870 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M95 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "伯莱塔 M9A4 手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MCX Spear lt 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M134 转管机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MK14 EBR 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MK18 特种作战步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MRAD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "P320 手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "P90 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PKM 通用机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "191式 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "95式 \\\"长弓\\\" 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "QR-24 “原型” 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".357 犀牛 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RPG-7 火箭筒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RPK 轻机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SCAR-H 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SCAR-L 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SCAR-MK20 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SKS 战术步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SPAS-12 多功能霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SPR-15 HB “射手座” 反狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "春田 1873 活门步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SVD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "金牛座 \\\"狂暴猎手\\\" 手炮",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".22 943型 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TEC 9 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "永恒 .50 Z型",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "81-1式 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "UMP45 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "URGI 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "乌兹冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "维克托 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".22 温彻斯特 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".45 ACP 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "7.62x25mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "9mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "4.6x30mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "5.7x28mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".300BLK 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "5.45x39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "5.56x45mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "5.8x42mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "7.62×39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".308 温彻斯特 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "6.8x51mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "7.62x54mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "8mm 毛瑟 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".30-06 春田 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".338 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".357 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".45-70“政府”步枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".500 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".50 AE 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".50 BMG 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "40mm 榴弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RPG-7 火箭弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "12 号口径霰弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "全金属被甲弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "高爆弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "空尖弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "燃烧弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "超压反冲弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "独头弹",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "6H3 刺刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": ".357 黄金沙漠之鹰加长枪管",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SI 三角斜角握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "CQR 战术握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "Magpul AFG 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "塔伦 AFG2 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "P-2 战术垂直握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RK-0 垂直握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RK-1 斜握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RK-6 轻型阻手",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SE-5 斜握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TD 骷髅斜握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TROY 模块化斜角握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "名驹 军用制式握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "科赫 游骑兵重型握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "塔伦 SG2 前握把",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "米利泰克 小型激光指示器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "低姿战术激光指示器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "NGAL 激光指示器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "夜槌 便携式激光指示器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PEQ6 集成激光瞄准模块",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "克苏鲁 K7 制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "气旋 D2 枪口制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "獒犬 制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "先锋 A3 制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "永恒 .50口径制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "霸王龙 重型制退器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "扼流器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "风暴 三叉戟 枪口补偿器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "骑士快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "幻象 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "幽影 S1 消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PO-2 \\\"白面鸮\\\" 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "12号口径消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "圣焰 RC1 特种作战快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "乌萨斯制式消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "秃鹫.50口径消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "幽灵 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂炮兵枪管",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂护木片2",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "突击护木",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M1897 原厂刺刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂护木片1",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂战术机瞄",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂格斗机瞄",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AUG 原厂机瞄",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂HK机瞄",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂重型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "移除原厂枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "原厂展开枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "老式 温彻斯特神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "老式 春田神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "毛瑟 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TA31 2x 先进战斗光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "旋涡 AMG 10 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "AUG 内置瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "C79 重型光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "竞技者 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "埃尔坎 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "HAMR 3x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "LPVO 1-6倍瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "Mark 4 ER/T 8x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "Mark 5 HD 5-25x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PSO-1 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "QMK-152 3x 白光瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "REAP-IR 2-4x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "3x 光学瞄具\\\"复古\\\"",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "斥候 4-10x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "巫毒 1-6x 组合式精确瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "脉冲星 XL50 6-10x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "XM157 4-8x 火控瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "1P87 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "EOTECH 552全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "ACRO P-1 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "ACRO P-1 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "APM4s 红点反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "Coyote 红点瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "DeltaPoint 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "DeltaPoint 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "EXP3全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "FastFire 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "FastFire 增高 射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "FMP13 微型热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "OKP-7 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PK06 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PK06 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RMR迷你红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SRO 微型红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SRS-02 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "T1封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "T2封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "UH-1 智能数显瞄具",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "伊兹玛什 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "碳骨 C5 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "CTR重型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "弗兰基 重型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "KS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M4SS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "军科 B5 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "MOE 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "PSG 神射手枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "RS 超轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "SBA3 枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "CTR战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "弗兰基 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "手枪高增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "手枪低增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "手枪中增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "导轨高增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "导轨中增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "Unity 增高座",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "铁弹药盒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "金弹药盒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "钻石弹药盒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "创造弹药盒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "全类型创造弹药盒",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "刺刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "蝴蝶刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "蝴蝶刀（雪花）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "蝴蝶刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "经典匕首",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "爪子刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "爪子刀（黑曜石）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀（紫水晶）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "M9 刺刀（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "推刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "骷髅匕首",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "短剑",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "短剑（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "短剑（渐变）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "锯齿爪刀",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "怜悯",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "赤枭",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "北极星",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "黑海",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "影锋",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "信条",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "龙牙",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "暗星",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "处刑者",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "免费暗星",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "铁弹药库",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "金弹药库",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "钻石弹药库",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TaCZ枪械工作台",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TaCZ配件工作台",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "TaCZ弹药装配台",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "稻草人靶子",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "手枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "射手步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "机枪",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "其他",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "配件",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "弹药",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "工作台",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 5
+},
+{
+"s": "埃尔坎 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "TA31 2x 先进战斗光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "C79 重型光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "HAMR 3x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "XM157 4-8x 火控瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "QMK-152 3x 白光瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "巫毒 1-6x 组合式精确瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "LPVO 1-6倍瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "旋涡 AMG 10 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "REAP-IR 2-4x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "EOTECH 552全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "EXP3全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "UH-1 智能数显瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "T2封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "Coyote 红点瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "ACRO P-1 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "DeltaPoint 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "FastFire 增高 射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PK06 增高 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "SRS-02 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "OKP-7 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "APM4s 红点反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "1P87 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "气旋 D2 枪口制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "风暴 三叉戟 枪口补偿器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "幽影 S1 消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "乌萨斯制式消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "骑士快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "圣焰 RC1 特种作战快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "克苏鲁 K7 制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "先锋 A3 制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "霸王龙 重型制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "移除原厂枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂重型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "碳骨 C5 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "军科 B5 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "CTR战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "SBA3 枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "KS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "伊兹玛什 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "MOE 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "M4SS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "RS 超轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "CTR重型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "6H3 刺刀",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "全金属被甲弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "空尖弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "燃烧弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "T1封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "幻象 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PO-2 \\\"白面鸮\\\" 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "幽灵 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "高爆弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "米利泰克 小型激光指示器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "夜槌 便携式激光指示器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "竞技者 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": ".357 黄金沙漠之鹰加长枪管",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "斥候 4-10x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "Mark 4 ER/T 8x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "Mark 5 HD 5-25x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "脉冲星 XL50 6-10x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "SRO 微型红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "RMR迷你红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "ACRO P-1 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "DeltaPoint 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "FastFire 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PK06 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "FMP13 微型热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "超压反冲弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "独头弹",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "SI 三角斜角握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "CQR 战术握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "Magpul AFG 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "塔伦 AFG2 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "P-2 战术垂直握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "RK-0 垂直握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "RK-1 斜握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "RK-6 轻型阻手",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "SE-5 斜握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "TD 骷髅斜握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "TROY 模块化斜角握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "名驹 军用制式握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "科赫 游骑兵重型握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "塔伦 SG2 前握把",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "低姿战术激光指示器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "NGAL 激光指示器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PEQ6 集成激光瞄准模块",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "獒犬 制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "永恒 .50口径制退器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "扼流器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "12号口径消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "秃鹫.50口径消音器",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂炮兵枪管",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂护木片2",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "突击护木",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "M1897 原厂刺刀",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂护木片1",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂战术机瞄",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂格斗机瞄",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "AUG 原厂机瞄",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂HK机瞄",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "原厂展开枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "老式 温彻斯特神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "老式 春田神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "毛瑟 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "AUG 内置瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PSO-1 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "3x 光学瞄具\\\"复古\\\"",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "弗兰基 重型枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "PSG 神射手枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "弗兰基 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 10
+},
+{
+"s": "12 号口径霰弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".22 温彻斯特 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".300BLK 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".308 温彻斯特 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".30-06 春田 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".338 拉普马格南 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".357 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "40mm 榴弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".45-70“政府”步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".45 ACP 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "4.6x30mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".500 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".50 AE 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": ".50 BMG 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "5.45x39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "5.56x45mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "5.7x28mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "5.8x42mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "6.8x51mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "7.62x25mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "7.62x39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "7.62x54mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "8mm 毛瑟 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "9mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "RPG-7 火箭弹",
+"file": "mods/tacz/data.js",
+"line": 18
+},
+{
+"s": "格洛克 17 手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "AA12 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "AK-12 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "AK-74M 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "AUG 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "B93R 冲锋手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "CZ 75 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "DB-4 乌萨斯",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "DB-2 杜林人",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": ".357 黄金沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "FN EVOLYS 机枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "FN FAL 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "G36K 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "H.C.A.R “重型反突击步枪”",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "HK-416A5 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "G3 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MK23 进攻手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MP5A5 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MP7A1 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "HM50B .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "毛瑟 KAR98K 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": ".30-06 孤星 手炮",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M1014 战斗霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M107 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M16A1 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M16A4 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "温彻斯特 1866 杠杆步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M1897 “堑壕清扫者”",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M1911 手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M249 机枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M320 榴弹发射器",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M4A1 卡宾枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M700 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M870 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M95 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "伯莱塔 M9A4 手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MCX Spear lt 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "M134 转管机枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MK14 EBR 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MK18 特种作战步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "MRAD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "P320 手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "P90 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "PKM 通用机枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "191式 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "95式 \\\"长弓\\\" 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "QR-24 “原型” 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": ".357 犀牛 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "RPG-7 火箭筒",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "RPK 轻机枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SCAR-H 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SCAR-L 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SCAR-MK20 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SKS 战术步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SPAS-12 多功能霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SPR-15 HB “射手座” 反狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "春田 1873 活门步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "SVD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "金牛座 \\\"狂暴猎手\\\" 手炮",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": ".22 943型 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "TEC 9 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "永恒 .50 Z型",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "81-1式 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "UMP45 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "URGI 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "乌兹冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "维克托 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 19
+},
+{
+"s": "手枪高增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "手枪低增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "手枪中增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "导轨高增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "导轨中增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "Unity 增高座",
+"file": "mods/tacz/data.js",
+"line": 23
+},
+{
+"s": "铁弹药库",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "金弹药库",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "钻石弹药库",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "TaCZ枪械工作台",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "TaCZ配件工作台",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "TaCZ弹药装配台",
+"file": "mods/tacz/data.js",
+"line": 24
+},
+{
+"s": "AA12 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "AK-12 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "AK-74M 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "AUG 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "B93R 冲锋手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "CZ 75 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "DB-4 乌萨斯",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "DB-2 杜林人",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".357 黄金沙漠之鹰",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "FN EVOLYS 机枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "FN FAL 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "G36K 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "格洛克 17 手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "H.C.A.R “重型反突击步枪”",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "HK-416A5 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "G3 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MK23 进攻手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MP5A5 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MP7A1 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "HM50B .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "毛瑟 KAR98K 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".30-06 孤星 手炮",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M1014 战斗霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M107 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M16A1 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M16A4 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "温彻斯特 1866 杠杆步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M1897 “堑壕清扫者”",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M1911 手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M249 机枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M320 榴弹发射器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M4A1 卡宾枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M700 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M870 霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M95 .50口径反器材步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "伯莱塔 M9A4 手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MCX Spear lt 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M134 转管机枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MK14 EBR 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MK18 特种作战步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MRAD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "P320 手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "P90 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "PKM 通用机枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "191式 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "95式 \\\"长弓\\\" 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "QR-24 “原型” 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".357 犀牛 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RPG-7 火箭筒",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RPK 轻机枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SCAR-H 战斗步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SCAR-L 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SCAR-MK20 精确射手步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SKS 战术步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SPAS-12 多功能霰弹枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SPR-15 HB “射手座” 反狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "春田 1873 活门步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SVD 狙击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "金牛座 \\\"狂暴猎手\\\" 手炮",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".22 943型 左轮手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "TEC 9 自动手枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "永恒 .50 Z型",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "81-1式 制式步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "UMP45 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "URGI 突击步枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "乌兹冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "维克托 冲锋枪",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "全金属被甲弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "高爆弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "空尖弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "燃烧弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "超压反冲弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "独头弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "6H3 刺刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".357 黄金沙漠之鹰加长枪管",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "重型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SI 三角斜角握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "Magpul AFG 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "塔伦 AFG2 斜角握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "P-2 战术垂直握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RK-0 垂直握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RK-1 斜握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RK-6 轻型阻手",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SE-5 斜握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "TD 骷髅斜握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "TROY 模块化斜角握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "名驹 军用制式握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "科赫 游骑兵重型握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "塔伦 SG2 前握把",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "米利泰克 小型激光指示器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "低姿战术激光指示器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "NGAL 激光指示器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "夜槌 便携式激光指示器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "PEQ6 集成激光瞄准模块",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "轻型弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "克苏鲁 K7 制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "气旋 D2 枪口制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "獒犬 制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "先锋 A3 制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "永恒 .50口径制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "霸王龙 重型制退器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "扼流器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "风暴 三叉戟 枪口补偿器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "骑士快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "幻象 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "幽影 S1 消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "PO-2 \\\"白面鸮\\\" 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "12号口径消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "圣焰 RC1 特种作战快拆消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "乌萨斯制式消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "秃鹫.50口径消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "幽灵 手枪消音器",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "老式 温彻斯特神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "老式 春田神射手瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "毛瑟 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "TA31 2x 先进战斗光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "旋涡 AMG 10 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "C79 重型光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "竞技者 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "埃尔坎 4x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "HAMR 3x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "LPVO 1-6倍瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "Mark 4 ER/T 8x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "Mark 5 HD 5-25x 组合式光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "QMK-152 3x 白光瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "REAP-IR 2-4x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "3x 光学瞄具\\\"复古\\\"",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "斥候 4-10x 光学瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "巫毒 1-6x 组合式精确瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "脉冲星 XL50 6-10x 热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "XM157 4-8x 火控瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "霰弹弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "1P87 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "EOTECH 552全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "ACRO P-1 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "APM4s 红点反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "Coyote 红点瞄准镜",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "DeltaPoint 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "EXP3全息瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "FastFire 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "FMP13 微型热成像瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "OKP-7 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "PK06 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RMR迷你红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SRO 微型红点瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SRS-02 反射式瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "T1封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "T2封闭式红点瞄具 ",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "UH-1 智能数显瞄具",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "狙击弹药扩容弹匣",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "伊兹玛什 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "碳骨 C5 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "CTR重型枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "弗兰基 重型枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "KS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M4SS 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "军科 B5 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "MOE 轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RS 超轻型枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "SBA3 枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "CTR战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "弗兰基 战术枪托",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "12 号口径霰弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".22 温彻斯特 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".300BLK 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".308 温彻斯特 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".30-06 春田 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".338 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".357 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "40mm 榴弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".45-70“政府”步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".45 ACP 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "4.6x30mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".500 马格南 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".50 AE 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": ".50 BMG 狙击弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "5.45x39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "5.56x45mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "5.7x28mm 穿甲弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "5.8x42mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "6.8x51mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "7.62x25mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "7.62×39mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "7.62x54mm 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "8mm 毛瑟 步枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "9mm 手枪弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "RPG-7 火箭弹",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "手枪高增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "手枪低增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "手枪中增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "导轨高增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "导轨中增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "Unity 增高座",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "刺刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "蝴蝶刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "蝴蝶刀（雪花）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "蝴蝶刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "经典匕首",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "爪子刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "爪子刀（黑曜石）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀（紫水晶）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "M9 刺刀（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "推刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "骷髅匕首",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "短剑",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "短剑（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "短剑（渐变）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "锯齿爪刀",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（CS2）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "怜悯",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "赤枭",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "北极星",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "黑海",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "影锋",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "信条",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "龙牙",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "暗星",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "处刑者",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "免费暗星",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "近战武器（三角洲）",
+"file": "mods/tacz/data.js",
+"line": 25
+},
+{
+"s": "铁弹药盒",
+"file": "mods/tacz/data.js",
+"line": 26
+},
+{
+"s": "金弹药盒",
+"file": "mods/tacz/data.js",
+"line": 26
+},
+{
+"s": "钻石弹药盒",
+"file": "mods/tacz/data.js",
+"line": 26
+},
+{
+"s": "创造弹药盒",
+"file": "mods/tacz/data.js",
+"line": 26
+},
+{
+"s": "全类型创造弹药盒",
+"file": "mods/tacz/data.js",
+"line": 26
+},
+{
+"s": "铁弹药库",
+"file": "mods/tacz/data.js",
+"line": 27
+},
+{
+"s": "金弹药库",
+"file": "mods/tacz/data.js",
+"line": 27
+},
+{
+"s": "钻石弹药库",
+"file": "mods/tacz/data.js",
+"line": 27
+},
+{
+"s": "刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "刺刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "蝴蝶刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "蝴蝶刀（雪花）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "蝴蝶刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "经典匕首",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "爪子刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "爪子刀（黑曜石）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "M9 刺刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "M9 刺刀（紫水晶）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "M9 刺刀（全自动）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "M9 刺刀（绿宝石）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "M9 刺刀（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "推刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "骷髅匕首",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "短剑",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "短剑（蓝宝石）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "短剑（渐变）",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "锯齿爪刀",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "怜悯",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "赤枭",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "北极星",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "战术匕首",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "黑海",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "影锋",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "信条",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "龙牙",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "暗星",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "处刑者",
+"file": "mods/tacz/data.js",
+"line": 29
+},
+{
+"s": "免费暗星",
+"file": "mods/tacz/data.js",
+"line": 29
+}
+]

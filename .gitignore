@@ -1,0 +1,39 @@
+# 构建产物（源码在 src/ + payload.shell.html，运行 merge 生成）
+payload.bin
+payload.page.html
+
+# 本机 HTTPS 证书（含私钥，绝不能上传）
+tinymc-certs/
+*.key
+*.crt
+*.csr
+
+# 演示视频和渲染中间文件（太大，不放进源码仓库）
+demo/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 测试输出/截图（只保留 tests/*.py）
+tests/*.png
+tests/*.jpg
+tests/*.jpeg
+tests/*.gif
+tests/*.mp4
+tests/*.wav
+tests/*.json
+tests/*_out/
+tests/**/*_out/
+
+# 运行时生成
+局域网地址.txt
+
+# 压缩包
+*.zip
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini

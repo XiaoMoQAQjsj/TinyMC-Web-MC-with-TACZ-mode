@@ -1,0 +1,242 @@
+TinyMC-TACZ 源码包（v53，不含 payload.bin；不含 TaCZ 美术素材）
+
+这个包里是全部源码和导入工具，但没有打包好的 payload.bin，也没有 TaCZ 原版素材。
+要跑起来：
+
+  1. 在这个目录里执行：
+       python3 payload_tool.py merge
+     它会把 src/ 拼成 payload.bin（约 46.6 MB，十几秒）。
+     想检查有没有拼对：python3 payload_tool.py check
+
+  2. 导入 TaCZ 官方 jar（必需，否则游戏能进但 TACZ 设置只有「导入官方jar」按钮）：
+       python3 import_tacz_resources.py /path/to/tacz-forge-1.20.1-1.2.0-hotfix2.jar
+     会写入 mods/tacz/assets、mods/tacz/textures 和 meta.json；需要 Pillow、numpy。
+
+  3. 可选：导入拓展包/枪包：
+       python3 import_tacz_pack.py /path/to/addon.jar
+     支持枪械、配件、弹药、近战刀，会更新 mods/tacz/packs.json。
+
+  4. 然后照《使用说明.txt》启动（python3 tinymc-lan-server.py）。
+     也可以用页面导入：启动后在 TACZ 设置页点「导入官方jar」/「导入拓展包」，
+     资源保存到浏览器 IndexedDB，不写资源文件夹；页面导入模式不支持局域网联机。
+
+  mods/tacz 里只有 code.js / data.js / mod.json / mountmap.json；
+  tacz_kit/ 是导入脚本共用转换器（extract_core.py 等）。
+  import_tacz_resources.py / import_tacz_pack.py 在仓库根目录，成品包也会附带。
+
+改代码之后：
+  · 改 src/js/ 里的东西 → 必须重新跑一次 merge（payload.bin 才会变）。
+  · 只改 config.js（跨维度开关、房间地址）→ 不用 merge，刷新页面就行。
+
+目录：
+  index.html          启动页（加载 config.js 和 payload.bin）
+  config.js           配置：experimentalCrossDim（默认 false）、rooms
+  payload.bin         打包好的整页（源码包里的这份是旧的/没有，请自己 merge）
+  payload.shell.html  打包模板
+  payload_tool.py     拆分 / 合并 / 自检
+  src/js/             全部游戏源码
+  src/misc/           其它资源
+  server.js           联机信令（node，零依赖）
+  tinymc-lan-server.py 局域网启动器（python3，零依赖）
+
+--------------------------------------------------------单文件版（TinyMC-一键游玩.py）
+------------------------------------------------------------
+把 index.html、config.js、payload.bin、使用说明.txt 打成一个 tar（内含 _manifest.json
+记录每个文件的大小），zlib 压缩后 base64，追加在 tinymc-lan-server.py 末尾。
+分隔行是：#__TINYMC_DATA_DO_NOT_EDIT__
+紧接的下一行以 # 开头、超长的那一行就是数据（Python 当注释忽略）。
+运行 python TinyMC-一键游玩.py：
+  1) 在脚本旁边建一个「TinyMC-运行文件」文件夹（不可写就退到系统临时目录），
+     把 tar 里的文件原样解进去，相对路径不变；
+  2) ROOT 指向这个文件夹，之后完全是原版逻辑（index.html fetch 流式下载 payload.bin）；
+  3) 第二次启动读 _manifest.json 核对大小，全对就直接用，不再解包，秒开。
+自己重新生成（改了 src/js 之后）：
+  python3 payload_tool.py merge          # 更新 payload.bin
+  # tar 打包 index.html/config.js/payload.bin/使用说明.txt + _manifest.json
+  # zlib.compress(tar, 6) -> base64 -> 追加到 py 末尾（前面加分隔行和一个 #）
+
+v24（补丁19）：mods/tacz 新增 assets/audio 原版音效；修改 mods/tacz/code.js 与 src/js/{skins,modapi,game,equip}.js；
+交付 TinyMC-TACZ-成品包-v24.zip 与 TinyMC-TACZ-源码包-v24.zip。
+
+
+v25（补丁20）：修改 mods/tacz/code.js（第三人称原版姿势/矩阵修正、分辨率 15%~100% 滑块、音效预加载与切枪停声）、
+src/js/modapi.js（modSettings sliders 支持、MOD_SND 音效播放器/预加载/stopAllSounds）、src/js/mods_ui.js（设置页滑块渲染与拖动）。
+交付 TinyMC-TACZ-成品包-v25.zip 与 TinyMC-TACZ-源码包-v25.zip。
+
+
+v26（补丁21）：修改 mods/tacz/code.js（子弹/备弹/空仓检视、TaczRefitScreen 改枪界面、原版音效时间轴与日志/自检入口）、
+mods/tacz/data.js（65 件原版配件数据、152 条音效 cue、4 个物品与 2 个弹药配方、xmag/empty 动画烘焙）、
+mods/tacz/assets/{audio,att,ui}、mods/tacz/textures/ammo_*.png、src/js/mods_ui.js（设置页按钮行/音频自检入口适配）。
+测试：/tmp/test_v26_audio.py 33/33、/tmp/test_v26_ui.py 38/38、/tmp/test_v26_bound.py 19/19（坏输入/上下限/跨边界/随机 fuzz/存档往返/性能阈值）。
+交付 TinyMC-TACZ-成品包-v26.zip 与 TinyMC-TACZ-源码包-v26.zip。
+
+
+v27（补丁22）：修改 mods/tacz/code.js（配件 3D 挂载/槽位骨骼渲染/默认枪托与属性面板层级修复/第三人称配件模型与贴图缓存/配件资源预加载与容错）、
+mods/tacz/data.js（追加 __TACZ3D_NAMES 完整骨骼名、__TACZ3D_EXTRA 内置枪托与扩容弹匣附加面、__TACZ_ATT3D_META 51 件配件 adapter/show_muzzle 元数据）、
+mods/tacz/assets/att3d/（新增 51 个配件几何 json + tex/ 下 51 张贴图）、mods/tacz/mod.json（版本 0.2.8 / 补丁22）。
+测试：/tmp/test_v27_boundary.py 23/23（坏输入/65件覆盖与加载/上下限/跨边界/随机 fuzz/存档往返/性能阈值/改枪界面开关）、
+/tmp/test_v27_bulk2.py（51 件独立模型全部加载成功，14 件内置/弹种配件按原版骨骼与等级联动）；
+视觉验证：默认与满配 AK 改枪预览、属性面板、第一人称、第二/第三人称、沙漠之鹰改枪/第一人称/扩容弹匣、刺刀与原厂枪托。
+交付 TinyMC-TACZ-成品包-v27.zip 与 TinyMC-TACZ-源码包-v27.zip（截图不打包）。
+
+
+v28（补丁23）：修改 mods/tacz/code.js（独立 WebAudio 引擎、激光光束（第一人称+改枪预览+第三人称）、贴图 mip 链与改枪预览 2x 超采样、触屏坐标修复等）、
+mods/tacz/data.js（AWM/Glock18 数据与动画/贴图/音效映射、57 件新配件、73 条 SCOPE_AIM、133 个预加载音频）、
+mods/tacz/mod.json（0.2.9 / 补丁23）、mods/tacz/textures/ 新枪与弹药贴图、mods/tacz/assets/audio/{awm,g18} 新音效、
+mods/tacz/assets/att3d 新增 11 件配件模型与贴图、mods/tacz/assets/att 新增 14 件高清图标。
+测试：四枪就绪；AWM 39 件 + G18 18 件配件逐件安装加载 0 失败；AWM 空仓装填回满 8 发与 4 cue 拉栓；G18 3 连发/扩容 50 发/红点开镜；
+133 音效预加载 0 失败；改枪四枪截图正常；触屏六按钮点击与 PC 隐藏；分辨率 15/50/100% 切换；满配渲染基准 3.7ms/帧。
+交付 TinyMC-TACZ-成品包-v28.zip 与 TinyMC-TACZ-源码包-v28.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v29（补丁24）：修改 mods/tacz/code.js（按原版 BeamRenderer 的 laser_beam 激光起点、Easing/SecondOrderDynamics ADS 曲线与减速/禁冲刺/隐藏准星、AWM 厚镜框与投影分划/透明红点、camera 骨骼四元数、static_bolt_caught 名称骨骼解析、检视音频 tag/token 取消、AWM boltPending 延迟拉栓、renderAdditionalMagazine 克隆 magazine 子树与 localMats 局部位姿链）、
+mods/tacz/data.js（73 项 SCOPE_AIM / ATT3D_META / SCOPE_LENS 重建）、mods/tacz/assets/att3d/*.json（62 件配件剔除 ocular 模板面）、mods/tacz/textures/{awm,glock18}.png（16×16 图标）、mods/tacz/mod.json（0.3.0 / 补丁24）。
+测试：node --check 通过；四枪数据就绪；Deagle 7/7→0 生存空仓常态/空仓检视/检视后均 static_bolt_caught；检视中开火 active voice 1→0 无残留 cue；AWM 开火后 shootT 从 .85 归零才进入 boltT 与拉栓音效；换弹冻结帧对比：Deagle/AK 旧弹匣明显可见、G18 按原版动画/手臂遮挡可见、AWM magzine 子树可见；红点走路晃动投影位移实测；四枪 ADS 截图复核（AWM 放大+厚镜框、AK/G18 透明红点）；音频取消/取值边界/非法配件输入安全检查。
+交付 TinyMC-TACZ-成品包-v29.zip 与 TinyMC-TACZ-源码包-v29.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v30（补丁25）：修改 mods/tacz/code.js（mulAffineInto 输入输出别名保护、按原版 BedrockAttachmentModel.renderSight/renderOcularStencil/renderDivisionOnly 的 stencil 分划渲染、移除自绘红圈、激光纯绿无渐变 0.008 延伸 600 并保留深度遮挡与改枪预览、partialTick 逐帧动画插值、世界相机 camera 四元数同帧 hook、ADS 进度与世界 FOV 同帧推进、Skins.texOf 预加载与清除皮肤回落 Steve）、
+mods/tacz/data.js（5 个动画 scale 通道按原版修正：Deagle/AK reload_tactical_xmag、reload_empty_xmag 的 additional_magazine 与 Deagle inspect_xmag 的 lefthand/additional_magazine）、
+mods/tacz/assets/att3d/*.json（36 件含瞄具附件追加 sight.oc/div 原版 ocular/division 分组几何）、
+src/js/game.js（modCameraPrep 在 FOV 前调用并应用 yaw/pitch/roll 到世界相机）、mods/tacz/mod.json（0.3.1 / 补丁25）。
+
+
+v31（补丁26）：修改 mods/tacz/code.js（LASER_CFG 按原版 laser_beam 无父骨骼转换与 AttachmentRender -1.5 偏移折算为负 Y 发射点；drawLaserBeam3D 与第三人称 tpLaser 共用该偏移，光束从激光器出光口射出）、
+mods/tacz/textures/{awm,glock18}.png（改从原版 textures/gun/slot/ai_awp.png 与 steven_misc g18c.png 以 Lanczos 缩放为 16×16 RGBA，对齐 AK/Deagle 图标流程）、mods/tacz/mod.json（0.3.2 / 补丁26）。
+测试：node --check 通过；Deagle+G18 第一人称/改枪预览/第三人称激光截图确认从激光器出光口射出；快捷栏与创造物品栏四枪图标风格统一；pageerror 0；dynRes 仍为 false。
+交付 TinyMC-TACZ-成品包-v31.zip 与 TinyMC-TACZ-源码包-v31.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v32（补丁27）：修改 mods/tacz/code.js（按原版修正视角摇晃方向：modCameraPrep 返回 yaw=-e[1]、pitch=-e[0]、roll=-e[2]；按 BedrockAttachmentModel.renderScope / ScopeLensRenderer 重做 AWM 倍镜：drawScopeExtras、rasterTriMaskedZ、CLIP_LENS 镜片圆裁剪与 st.scopeLensScreen；按 BedrockGunModel.scopeHiddenRender 隐藏 sight/sight_folded/carry/mount 子树；取消开镜同帧归位；空仓换弹 RELOAD_FEED + feedReload + st.chamber + ammoOn 位掩码；修复红点/倍镜命中偏移：fire() 先记录射击前 aimYaw/aimPitch 给 damageAt，再施加后坐力，damageAt/lookVec 支持显式 pitch/yaw）、
+mods/tacz/assets/att3d/scope_standard_8x.json 与 tex/scope_standard_8x.png（按原版 index→scope_scout_display 重烘焙，n=839 含 ocular_ring/ocular/division/body 分组）、
+mods/tacz/mod.json（0.3.3 / 补丁27）。
+测试：node --check 通过；AWM 倍镜开镜截图确认镜内显示缩放世界+8x 分划、机瞄隐藏、枪身不穿入镜孔、取消开镜回腰射原位；AK T2/Deagle 552 红点 ADS 回归正常；Deagle/AK/AWM 30 格远距离定点命中（射击前准星压住目标即命中，后坐力正常抬升 pitch）；Deagle 生存空仓换弹进度 0.45/1.05/1.60s 时 ammo=0 chamber=false（1.67s feed 前枪膛无弹），feed 后 ammo=7 chamber=true；pageerror 0。
+交付 TinyMC-TACZ-成品包-v32.zip 与 TinyMC-TACZ-源码包-v32.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v33（补丁28）：修改 mods/tacz/code.js（按原版 BedrockAttachmentModel.renderScope/renderBoth/renderSight 三套流程通用化 drawScopeExtras：多 ocular/division、selective、circle∩ocular 精确 LENS_MASK、attOcularCenter 骨骼 pivot、renderBoth 混合瞄具、切视角/切枪/卸倍镜清空镜片与裁剪状态）、
+mods/tacz/assets/att3d/*.json（37 个 scope/sight 附件重烘焙 sight.ring / sight.body 与 ocular pivot，其余普通附件未动；scope_standard_8x 等 oc/div 几何校验与原始 geo 完整层级一致）、
+mods/tacz/mod.json（0.3.4 / 补丁28）、tests/test_scope_boundary.py（倍镜边界测试）。
+测试：node --check 通过；全部 18 个 scope:true 附件腰射→开镜→取消循环通过；18 个 sight-only 红点/全息回归无报错；倍镜边界测试 20/20 通过（部分开镜/中途取消/快速再开镜/切枪/热换倍镜/第三视角/卸装倍镜/开火/换弹/改装入口/无 JS 报错）；AK ACOG/Elcan/HAMR、AWM 8x 等截图确认镜身完整、镜内原版分划、无枪械/手臂穿入。
+交付 TinyMC-TACZ-成品包-v33.zip 与 TinyMC-TACZ-源码包-v33.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v34（补丁29）：修改 mods/tacz/code.js（renderGun 计算根矩阵行列式 ROOT_DET，drawQuadView 背面剔除按 (n·m)*ROOT_DET 判定：第一人称/世界根 det=-1 保持原行为，改枪预览右手根 det=+1 不再翻转剔除而显示内壁背面）、mods/tacz/mod.json（0.3.5 / 补丁29）。
+测试：node --check 通过；AK-47/沙漠之鹰/AWM/Glock 18 改枪界面中央预览均为实体外表面（原版 refit_view 方向：+X 侧、枪口朝右）；倍镜边界测试 20/20 回归通过，无 JS 报错。
+交付 TinyMC-TACZ-成品包-v34.zip 与 TinyMC-TACZ-源码包-v34.zip（外层同名文件夹；截图直接发聊天，不打包）。
+
+
+v35（补丁30）：修改 mods/tacz/code.js（校正四枪 BASE_STATS.ads 为原版 aim_time：AK-47 0.22 / 沙漠之鹰 0.20 / AWM 0.33 / Glock18 0.16；dynAdvance 按原版 SecondOrderDynamics 后台线程 6ms 步进节奏折算更新，每帧可多步，固定 t=0.05 与原版积分公式不变，修复开镜时枪模姿态/倍率 20Hz 跳变与开镜慢）、mods/tacz/mod.json（0.3.6 / 补丁30）、tests/test_ads_timing.py（新增开镜时序边界测试）。
+测试：node --check 通过；tests/test_ads_timing.py 23/23 通过（四枪原版 aim_time、默认/ACOG/8x 开镜进度与动力学收敛、取消开镜归位、无 JS 报错）；tests/test_scope_boundary.py 20/20 回归通过；实测 AK 无镜开镜收敛 0.327s（原 1.6s+）、AK+AWM 等倍镜均恢复原版速度。
+交付 TinyMC-TACZ-成品包-v35.zip 与 TinyMC-TACZ-源码包-v35.zip（外层同名文件夹）。
+
+
+v36（补丁31）：修改 mods/tacz/code.js（Glock18 停火重播 holdEnd；全量枪械懒加载/动态转换；原版 InaccuracyType 散射+距离伤害倍率+多弹丸平分+爆头+穿透+跑射延迟；decodeImg 修复 mods/ 路径二次拼接；原版右下 HUD；单键透明度/隐藏禁用；工作台与159个手持物品交互）、
+mods/tacz/data.js 与 assets/（71 枪/128 配件/25 弹药/6 适配器/159 物品/3 工作台/208 配方与 100 件配件 3D 模型）、tools/convert_tacz.py（统一转换器与 --skip-res）、src/js/modapi.js 与 mobile.js（触屏按钮单键透明度/隐藏并禁用与旧配置兼容）、mods/tacz/mod.json（0.3.7 / 补丁31）。
+测试：node --check 通过；tests/test_converter_boundary.py 8/8；tests/test_scope_boundary.py 20/20（24 个 scope:true 附件含新枪专属倍镜逐一半镜/全镜/取消）；tests/test_ads_timing.py 23/23；tests/test_glock_regression.py 6/6（Glock18 全自动默认模式 520ms 6 发，停火无重播/无额外声音/无子弹）；tests/test_all_guns_runtime.py 71 把枪全部懒加载通过；tests/test_scatter_runtime.py 13/13（stand/move/sneak/aim/空中散射 4.5/5/2.5/0.15/空中5，AK 20/40/70格 9/7.5/6，爆头 13.5，M870 9 弹丸平分合计36，AWM 穿透双目标，配件散射修正，sprint_time 0.2s 内禁射）；tests/test_items_workbench.py 通过（3 工作台 + 159 手持物品均可生成、改枪入口 TaczRefitScreen 可开）；触屏实机单键透明度0仍触摸开火/隐藏并禁用不参与命中/旧配置兼容通过。
+交付 TinyMC-TACZ-成品包-v36.zip 与 TinyMC-TACZ-源码包-v36.zip（外层同名文件夹）。
+
+
+v37（补丁32）：修改 src/js/game.js（新增 lensFB 256×256 FBO、_lensGLInit/_lensBlitToFBO/_lensComposite 屏幕空间圆形镜片合成与 72 段三角扇；内置光影 ShaderPack 渲染后 blit 中心裁切、无 CPU/2D 读回；主渲染 HUD 后合成）、src/js/render.js（支持 r.__viewW/__viewH 视口覆盖，镜内方形小视口投影与像素坐标正确）、src/js/shaders.js（lensPass 标记，镜内 pass 跳过 TAA 抖动/历史写入与 prevVP 污染）、mods/tacz/code.js（PiP 轻量状态、24 个带镜框倍镜判定、86% 锁存 + 90ms 平滑拉近、原版 ScopeLensConfig 参数读取与 clamp、模组设置镜内放大开关 taczScopePip、__TACZ_PIP_INFO/__TACZ_PIP_CFG）、mods/tacz/mod.json（0.3.8 / 补丁32）、tests/test_pip_boundary.py（新增 25 项边界测试）、tests/test_ads_timing.py 与 tests/test_glock_regression.py（测试脚本防无指针锁定自动暂停 noLockPause 与低帧率采样容差修正）、tests/test_pip_smoke.py / tests/test_pip_shader.py（诊断冒烟）。
+测试：node --check 通过；tests/test_pip_boundary.py 25/25（24 个带镜框倍镜逐个 PiP active 且像素验证镜内放大、11 个 scope_lens 默认/clamp、红点 RMR/T1/Coyote 不走 PiP、开关设置保存解析、卸装/切枪/视角/光影回退、非法参数不崩、无 JS 报错）；tests/test_scope_boundary.py 20/20；tests/test_ads_timing.py 23/23；tests/test_all_guns_runtime.py 71/71；tests/test_scatter_runtime.py 全过；tests/test_glock_regression.py 6/6；tests/test_items_workbench.py 通过；tests/test_converter_boundary.py 8/8；截图：AK-12+ACOG（PiP 开/关/光影）、AWM 8x、Kar98+98k、AA12+UH-1、Glock17+RMR、模组设置开关页，见 v37截图/。
+
+
+v38（补丁33）：修改 src/js/game.js（_lensGLInit 增加 uMaskTex/uMaskRect/uMaskOn 与 maskTex RGBA8 纹理；_lensComposite 去掉 2% 外扩半径、上传 ocular 遮罩纹理并在片元着色器 discard 镜框外像素；info 带 mask 字段但遮罩为空/非法时直接拒绝合成，绝不回退整圆溢出倍镜显示框）、mods/tacz/code.js（setupGunLight/applyFaceLight 逐面枪体光照：光影关闭走 TinyMC 原版实体 ENT_VS/ENT_FS 同式 = 世界 lightmap × 两盏固定方向光；光影开启走内置 ShaderPack fxShade 同式 = 太阳/月亮方向、天空/方块光、昼夜/雨天/维度/夜视，跳过阴影贴图采样不做阴影；改枪台预览保持原版物品栏正面光；rasterTri 逐像素面乘数；buildLensClipMask 记录掩码 bbox/像素数/maxR 并打包 RGBA 遮罩纹理供核心 PiP 裁切；__TACZ_LIGHT_DEBUG / __TACZ_FACE_TEST / __TACZ_PIP_INFO.mask 扩展）、mods/tacz/mod.json（0.3.9 / 补丁33）、tests/test_v38_fixes.py（新增 19 项 v38 边界测试）、tests/test_scatter_runtime.py（测试启动补 noLockPause 与等待 state==='play'，修正低帧率下跑射计时偶发超时）。
+测试：node --check 通过；tests/test_v38_fixes.py 19/19（PiP 遮罩存在/包围盒合法/像素全部在镜片圆内 maxR=0.766/bbox 不超出镜框/遮罩非整矩形/GL maskTex 与三个 uniform 存在/空遮罩与非法遮罩拒绝合成/无 JS 报错；无光影白天 mode1 顶/侧/底面明暗不同、夜晚 skyD 下降与冷暖变化、火把方块光变暖、改枪预览 mode0 不受昼夜影响、异常法线输入安全；光影开启 mode2 激活、面光照 & 昼夜/火把变化、非法光影等级回退 mode1）；tests/test_pip_boundary.py 25/25；tests/test_scope_boundary.py 20/20；tests/test_ads_timing.py 23/23；tests/test_all_guns_runtime.py 71/71；tests/test_scatter_runtime.py 13/13；tests/test_glock_regression.py 6/6；tests/test_items_workbench.py 通过（159 物品/3 工作台/162 ID）；tests/test_converter_boundary.py 8/8；tests/test_pip_smoke.py / test_pip_shader.py 通过；截图：AK-12+ACOG（无光影/光影白天，镜内裁切）、AWM 8x、Kar98+98k、AA12+UH-1、Glock17+RMR、AK-12 腰射（无光影白天/光影白天/夜晚/夜晚火把）、改枪预览，见 v38截图/。
+
+
+v39（补丁34）：修改 mods/tacz/code.js（枪体光照方向判定与关闭光影自动退出适配；弹药 HUD 布局 ammoHudRect / api.touchButtons ammo 项 / HUD 平移缩放透明度隐藏；shellLoadAmmo 按剩余备弹截断；m1866 逐发装填时序；生存改枪背包校验/卸下回背包/虚拟 OEM/导轨适配器限制；工作台分面贴图模型加载与 11 个创造分类）、tools/convert_tacz.py（_block_elements_tiles 分面贴图切 tile；convert_blocks tiles 输出；write_data_js 追加 tiles；补全 Glock18 配方，共 209 条）、tools/gen_mount_map.py / mods/tacz/mountmap.json（71 枪/128 配件/6 适配器逐枪挂载映射）、mods/tacz/data.js 与 assets/ 全量重烘（3 工作台分面贴图 wb_*.png 共 213 张）、mods/tacz/mod.json（0.4.0 / 补丁34）、tests/test_v39_data.py（7 项数据/转换边界测试）、tests/test_v39_runtime.py（17 项运行时/边界测试）、tests/test_scatter_runtime.py（跑射延迟测试同帧触发，消除软件渲染低帧率时序偶发失败）。
+测试：node --check 通过；tests/test_v39_data.py 7/7（3 工作台每个面引用有效 tile 且 UV 合法、tile 图像非单调/非空、71 枪/128 配件/6 适配器挂载表结构完整、209 条配方覆盖 71 枪+3 工作台+104 配件+6 适配器+25 弹药）；tests/test_v39_runtime.py 17/17（弹药 HUD 默认位置/移动缩放/非法输入 clamp/旧配置兼容/布局编辑器含弹药显示/隐藏与透明度0像素生效/保存重载持久化；光影开启 mode2→关闭后 mode1 且不使用光影配置；创造 11 分类与原版名；3 工作台放置；生存直接开改枪/无配件拒绝/有配件消耗/卸下回包/虚拟 OEM/适配器限制；M1014 备弹 3 逐发 2+1 最终 3 发备弹 0）；tests/test_v38_fixes.py 19/19；tests/test_pip_boundary.py 25/25；tests/test_scope_boundary.py 20/20；tests/test_ads_timing.py 23/23；tests/test_all_guns_runtime.py 71/71；tests/test_scatter_runtime.py 13/13；tests/test_glock_regression.py 6/6；tests/test_items_workbench.py 通过（162 ID/0 异常堆叠）；tests/test_converter_boundary.py 8/8；m320 检视音频实测触发 audio/m320/m320_inspect.ogg；截图见 v39截图/。
+交付 TinyMC-TACZ-成品包-v39.zip 与 TinyMC-TACZ-源码包-v39.zip（外层同名文件夹）。
+
+
+v40（补丁35）：修改 tools/convert_tacz.py（新增 _block_mesh_exact：完整复用原版 Bedrock 骨骼/立方体（含非轴对齐旋转与 cube rotation）/UV，套用 GunSmithTableRenderer 的 translate(0.5,1.5,0.5)·Rz(180°)·Ry(180°) 输出四边面 quads，按原版 128×128 图集切 16×16 tile 并在跨格面细分；convert_blocks 清理旧 wb_*/wbtex_* 并输出 3 blocks quads + 127 张 wbtex_* 16×16 图 + 新图标）、
+src/js/vmodels.js / modapi.js / render.js（新增 model.quads 任意四边面烘焙网格渲染支持、逐面 fullbright 自发光与精确网格图标）、
+src/js/modapi.js（modSettingsEntry 增加 subpages、滑块/按钮注册重构、新增 api.lookScale 回调钩子与 TinyMC._lookScale 连乘/异常保护）、
+src/js/mods_ui.js（ModSettingsPageScreen 支持 subpage 行与二级菜单进入/返回）、
+src/js/main.js 与 src/js/touch.js（PC 鼠标移动、自由鼠标边缘转向、触屏视角拖动统一乘 _lookScale）、
+mods/tacz/code.js（v40 分倍镜灵敏度：SCOPE_SENS_KEYS 8 项、scopeSensMulAtZoom 在 2/3/4/6/8/10 档间线性插值、scopeSensInfoOf 按瞄具与 SCOPE_AIM 倍率归类、scopeSensCalc 移植原版 MouseHandlerMixin+MathUtil.zoomSensitivityRatio(MDV133,coeff1.33)、scopeSensLookScale 接入 lookScale、api.modSettings 新增独立二级页 scope_sensitivity、调试接口 __TACZ_SCOPE_SENS/__TACZ_SENS_CALC/__TACZ_SENS_DEBUG）、
+mods/tacz/data.js 与 assets/ / textures/（3 工作台 quads 与 127 张 wbtex 重生成）、
+mods/tacz/mod.json（0.5.0 / 补丁35）、tests/test_v39_data.py（改为 quads/wbtex 断言并补转换器边界）、tests/test_v40_scope_sens.py（新增 18 项分倍镜灵敏度与二级设置页测试）。
+测试：node --check 通过（modapi/mods_ui/main/touch/vmodels/render/code）；tests/test_v39_data.py 11/11；tests/test_v40_scope_sens.py 18/18（默认/非法/旧配置清洗、越界夹取、原版 TACZ 公式基准 1x/1.25x/2x/4x/8x/10x、倍率插值、滑块互不影响、二级设置页 UI/滑块/重置/返回、真实 AK12 机瞄/红点/ACOG 与 AWM 8x looking 比例验证、持久化、无 JS 报错）；tests/test_v39_runtime.py 17/17；tests/test_v38_fixes.py 19/19；tests/test_ads_timing.py 23/23（全量并发时软件渲染掉帧出现 1 次 zoom 收敛 586ms/555ms 超时，单独复跑 23/23 全过）；tests/test_all_guns_runtime.py 71/71；tests/test_glock_regression.py 6/6；tests/test_items_workbench.py 通过；tests/test_scatter_runtime.py 13/13；tests/test_scope_boundary.py 20/20；tests/test_pip_boundary.py 25/25；tests/test_pip_shader.py 与 test_pip_smoke.py 通过；tests/test_converter_boundary.py 8/8。
+参考补丁：CurseForge [TaCZ] Sharpsharp Gunplay Overhaul（Project 1750424，MIT，文件 10398194 / gunlight_bridge-1.5.0.jar）反编译（CFR）参考 GunSensitivity.java / VerticalSensMixin.java / GunSensitivityScreen.java / Config.java 的分倍镜滑条与倍率线性混合设计；实际减速公式按原版 TACZ MouseHandlerMixin.java / ZoomConfig.java / MathUtil.java 移植，百分比相对原灵敏度设置，不覆盖 TinyMC 基础灵敏度。
+截图：v40截图/（三工作台修复后近景、TACZ 设置页及「设置倍镜灵敏度」入口、二级页顶部/底部、AK-12 机瞄/红点/ACOG 开镜、AWM 8x 开镜）。
+交付 TinyMC-TACZ-成品包-v40.zip 与 TinyMC-TACZ-源码包-v40.zip（外层同名文件夹；截图见 v40截图/）。
+
+v41（补丁36）：修改 tools/convert_tacz.py（新增 exact_ingredients 按原版 data/tacz/recipes 的 materials 精确汇总并保留 count>9；新增 _workbench_shape_recipes 按原版本体 recipes 的 pattern/key 生成三个工作台的 3×3 有序配方；convert_recipes 返回 (vanilla_recipes, ui_recipes)，工作台方块从枪械 UI 的 misc 标签移出、TACZ UI 配方 result 改为 modapi 裸物品 key；write_data_js 接收 recipes, ui_recipes 并改为输出精确 ingredients；补 LEGACY_TYPE 给 AK-47/沙漠之鹰/AWM/Glock18 分类）、mods/tacz/data.js（重生成：206 条工作台 UI 配方，defn.recipes 仅 3 个工作台 shaped 配方，老四把 type 补齐）、mods/tacz/code.js（WB_TABS/WB_TITLE 对齐原版中文；修复 attAllowed/attItems 接入槽位适配器 allowed_attachments 解锁、activeSlotAdapter、setGunSlotAdapter 依赖保护与列表缓存失效、syncHeld 先挂 adapters 再校验配件）、mods/tacz/mod.json（0.6.0 / 补丁36）、tests/test_v39_data.py（13 项：配方总数 206=71/110/25、原版精确材料断言 AK47/M4A1/AWM/Glock18/ACOG/T2/9mm/12g/50bmg 等、普通合成台仅 3 个工作台 shaped 配方、工作台归属与分类）、tests/test_v41_survival.py（新增 114 项：A 配方数据审计；B 真实生存普通 3×3 合成台制作 3 个工作台及材料不足负例；C 放置方块 game.use() 打开 3 个工作台并截图；D 工作台边界 AK47 少 1 铁/9mm 少 1 铜/T2 少 1 玻璃不扣料不出货、M4A1 多放 5 铁+2 原木只扣所需并保留余料；E 15 枪 ak47/awm/glock18/deagle/glock_17/m4a1/hk416d/scar_l/kar98/m700/mk14/m870/hk_mp5a5/m249/rpg7 精确制作；F 15 配件/适配器 scope_acog_ta31/scope_mk4ert/sight_t2/sight_uh1/muzzle_silencer_phantom_s1/muzzle_brake_trex/stock_moe/stock_militech_b5/grip_magpul_afg_2/grip_td/extended_mag_1/extended_mag_3/laser_peq6/adapter_riser_rail_mid/adapter_riser_pistol_mid；G 15 弹药 9mm/45acp/57x28/22wmr/762x39/556x45/545x39/308/300blk/792x57/50bmg/338/50ae/12g/rpg_rocket 产出数量；H 产物可用性 15 枪拿枪&__TACZ_OPEN_GUNSMITH 返回 TaczRefitScreen、15 配件装到兼容枪__TACZ_EFF_ATT 生效、15 弹药对应枪 __TACZ_DEBUG_REFIT reserve 正确；适配器解锁边界 deagle+riser_pistol_mid+sight_sro_dot；无 JS 报错）。
+测试：node --check mods/tacz/code.js 通过；tests/test_v41_survival.py 114/114（真实生存世界，0 页面错误）；tests/test_v39_data.py 13/13；tests/test_v39_runtime.py 17/17。日志：/tmp/v41_stdout.log（随附 v41_生存模式自动化测试日志.txt）；工作台界面截图 tests/v41_out/v41_wb_gun.png.png、v41_wb_att.png.png、v41_wb_ammo.png.png（随附 v41截图/）。
+交付 TinyMC-TACZ-成品包-v41.zip 与 TinyMC-TACZ-源码包-v41.zip（外层同名文件夹；测试日志与 v41截图/ 一并交付）。
+
+
+v42（补丁37）：修改 mods/tacz/code.js（taczMsg 改为 actionBar 并新增 __TACZ_SET_HUDMSG/__TACZ_HUDMSG_ON 与设置项 taczHudMessage；effectiveAtts 支持 builtin/attOff 修复 P90 内置红点及卸下位置；writeAnimLayer/sampleAnim 将 shoot* 轨道改加性修复 G3 手飘；setGunSlotAdapter 依赖保护、适配器 allowed_attachments 过滤与 SCOPE_AIM adapter 组合；弹药盒 boxDataOf/boxMaxRounds/invAmmoCount/consumeInvRound、ammo_storage 三级方块/界面 storageInsert/storageExtract 及非有限数校验、加特林 isInvReloadGun 直读背包；RPG-7 projectile/explosion 系统 spawnTaczProjectile/_projStepOne/taczProjectileExplode/segBlockRay 及 __TACZ_PROJECTILE_* 调试接口）、src/js/game.js 与 src/js/modapi.js（explode 增加第 9 参数 opts 支持 noBlocks/noEntity 并在 world.explode 透传）、payload.shell.html（用户模组加载器改为扫描 BLOCK_DATA/ITEM_DATA 中既有固定编号并分配空闲方块号，避开 BID/ITEM_KEY 在 blocks.js 之前未定义的时序问题）、tools/convert_tacz.py（explosion 增加 destroy_block、delay clamp 至 600；生成 9 条 vanilla 配方 = 3 工作台 + 3 弹药库 + 3 弹药盒；保留 11 个创造分类）、mods/tacz/data.js 与 textures/（重生成 71 枪/128 配件/25 弹药/5 弹药盒/3 弹药库方块/贴图）、mods/tacz/mod.json（0.7.0 / 补丁37）、tests/test_v42_fixes.py（19 项：HUD、P90/内置瞄具、G3 适配器/手不飘、弹药盒/弹药库/加特林及边界）、tests/test_rpg7.py（9 项：元数据、腰射/开镜发射、弹道与寿命、撞墙/破坏方块/遮挡、直击、实时 tick、异常输入、生存弹药/自伤/击退、无 JS 报错）、tests/test_v41_survival.py（更新 vanilla 配方断言为 9 条 shaped）、tests/test_v42_creative_tabs.py（新增：真实打开 CreativeScreen 逐页验证 11 个 TACZ 分类可见、可切换、物品数正确，页4=6 类 + 页5=5 类）。
+测试：node --check mods/tacz/code.js、src/js/game.js、src/js/modapi.js 通过；tests/test_v42_fixes.py 19/19；tests/test_rpg7.py 9/9；tests/test_v41_survival.py 114/114；tests/test_v42_creative_tabs.py 全过；tests/test_v39_data.py 15/15；tests/test_v39_runtime.py 17/17；tests/test_v40_scope_sens.py 18/18；tests/test_ads_timing.py 23/23（并发负载下曾一次 AWM 计时超时，单独复跑 23/23）；tests/test_all_guns_runtime.py 71/71；tests/test_scope_boundary.py 20/20；tests/test_pip_boundary.py 25/25；tests/test_v38_fixes.py 19/19；tests/test_scatter_runtime.py 通过；tests/test_glock_regression.py 6/6；tests/test_items_workbench.py 通过；tests/test_pip_shader.py 与 tests/test_pip_smoke.py 通过；tests/test_converter_boundary.py 8/8；无 JS 页面错误。截图存 tests/v42_out/ 与交付 v42截图/。日志 /tmp/v42_test_log.txt（随附 v42 自动化测试日志.txt）。
+交付 TinyMC-TACZ-成品包-v42.zip 与 TinyMC-TACZ-源码包-v42.zip（外层同名文件夹）；最终版 TinyMC-TACZ-最终版-v42.zip 内含 成品包/ 与 源码包/ 两个文件夹。
+
+
+
+v42（补丁37 补充：可调倍率倍镜与触控调倍）
+修改 tools/convert_tacz.py（bake_att3d_asset 增加 views/view_invs/view_pts；make_aim/with_variants 为全部 10 把多档倍镜生成 SCOPE_AIM 多档 vars，按原版 scope display 的 zoom/views_fov/scope_view 顺序转换）、mods/tacz/data.js（重生成 10 把多档倍镜 metadata 与 SCOPE_AIM.vars，总条目 4074）、mods/tacz/code.js（st.zoomNums 按枪 key+瞄具 id 持久化到手持栈 _tacz；zoomListOf/zoomIndexFor 非法值取模/回退；attAimInfo 合并当前档 vars；zoomKeyAction 仅开镜且有倍镜时切档、动作栏提示并保存；st.viewM 对开镜镜内倍率/视野做平滑插值；renderGun 镜片洞区域清理与脏矩形扩大修 VUDU 低倍残影；zoomNums 容器损坏防御；PC 新增 api.key zoom 默认 KeyV，inspect 默认 KeyI 并自动迁移旧配置 V→I）、触屏按钮 BTN_IDS 新增 zoom 默认「调倍」按钮及点击处理、mod.json（补丁37 说明补充）与使用说明/构建说明。
+测试：node --check mods/tacz/code.js；tests/test_v42_zoom.py 190/190（10 把多档倍镜逐把/逐档验证 vars 数据、V 键切档 actionBar、viewM 与倍率/视野、分倍镜灵敏度、PiP active/got/drawnSeq>0 且遮罩非空、循环回档、非开镜忽略、单档/红点提示、默认检视键 I 无界面冲突、非法 zoom 值/zoomNums=null/字符串/数组恢复、界面打开拦截、AK47/M4A1 多枪独立持久化、关 PiP 仍可调倍、触屏「调倍」按钮切档/隐藏禁用/透明度 0.37 与 0、0 JS 报错）；tests/test_v42_key_migration.py 4/4（旧配置 V→I 自动迁移：移除覆盖、V 不再检视、I 可检视）；其余旧回归全部重跑通过。截图 v42截图/v42_15..v42_25（ELCAN 4.25x/1.25x、HAMR 3.25x/1.25x、VUDU 6.5x/1.35x、XM157 4.25x/8.25x、触屏「调倍」按钮/切档后/按钮布局编辑器）。
+
+v43（补丁38）：
+修改 tools/convert_tacz.py（CREATIVE_TABS 分页：pistol/shotgun 设 newPage=True、workbenches 设 newPage=True，形成顶行 5+5+1；移除了旧的 pistol/mg newPage 组合）、tools/convert_tacz.py 生成并重写 mods/tacz/data.js（11 个 TACZ 分类：手枪16/冲锋枪6/步枪21/射手步枪5/狙击步枪9/霰弹枪7/机枪4/其他3/配件134/弹药25/工作台6）、mods/tacz/code.js（gunFpFromInv 删除 path.reverse() 按 target→root 右乘局部逆；startBoltAction 有 bolt 时间轴时改走时间轴单源并记录 source；新增 __TACZ_AIM_INFO 调试导出）、src/js/ui.js（CreativeScreen.setTab 增加 clamp 防止越界标签崩溃）、src/js/onboard.js（协议/须知作者 3 处改为陌尘ya）、payload.bin / payload.page.html / payload.shell.html（payload_tool.py merge 重建）、index.html（MC 红色加载界面，内嵌原版字体子集 MC_LOAD_FONT，竖屏提示+继续进入）、tinymc-lan-server.py（重写末尾内联 index 页面 base，服务端启动时注入 _MODBOOT）、mods/tacz/mod.json（0.8.0 / 补丁38）、tests/test_v43_fixes.py（v43 功能与静态/运行时测试）、tests/test_v43_boundary.py（边界与异常输入测试）、tests/test_v42_creative_tabs.py / tests/test_v39_data.py（更新为新分页 5+5+1 断言）。
+测试：node --check mods/tacz/code.js、src/js/ui.js 通过；tests/test_v43_fixes.py SUMMARY PASS（入口桌面/竖屏/点击继续、MC 字体与进度条样式、静态作者文本与 payload 内容、11 分类顶行 5+5+1 与霰弹枪顶行可见、SPAS-12 aimM 与 Python 公式逐位一致且旋转正交 det=-1、SPAS ADS zoom=1.5、M870/Kar98/M1866/M1897 bolt 时间轴单源无双播、SPAS display 单音兜底、无页面错误）；tests/test_v43_boundary.py SUMMARY PASS（服务端内联页面与 index.html 一致、屏幕方向往返切换、连续点击继续、异常错误弹窗、__TACZ_AIM_INFO 异常入参、创造栏页码/标签越界、71 枪 aimM 全部有限可逆稳定、空仓干火/最后一发不触发拉栓、无效枪 id 查询边界、无页面错误）；回归全量：test_v39_data 15/15、test_v39_runtime 17/17、test_v38_fixes 19/19、test_v40_scope_sens 18/18、test_v41_survival 114/114、test_v42_creative_tabs PASS、test_v42_fixes 19/19、test_v42_key_migration PASS、test_v42_zoom PASS、test_ads_timing 23/23、test_all_guns_runtime 71/71、test_scope_boundary 20/20、test_pip_boundary 25/25、test_rpg7 9/9、test_converter_boundary 8/8、test_items_workbench PASS、test_glock_regression PASS、test_scatter_runtime PASS、test_pip_smoke/test_pip_shader 通过；日志随附 v43_自动化测试日志.txt，截图 v43截图/（入口桌面/竖屏、创造栏霰弹枪桌面/移动端、工作台页、SPAS-12 腰射/开镜、旋转机瞄 7 枪拼图）。
+交付 TinyMC-TACZ-成品包-v43.zip、TinyMC-TACZ-源码包-v43.zip 与最终版 TinyMC-TACZ-最终版-v43.zip（外层同名文件夹，最终版内含 成品包/ 与 源码包/ 两个文件夹）。
+
+v44（补丁39：入口页按用户意见修订为原版布局红底白字）：
+修改 index.html（以 v42 原版加载页 /tmp/index_v42_orig.html 为基底：--bg #e3283b、全部原蓝/青/金强调改白、logo 去渐变去自发光/文字阴影、副标题两处改为「小提示：一开始需要下载游戏资源」、进度条改为白描边+白填充无流光、保留原版旋转手机图标并改白、新增圆角 14px 白框「直接进入」按钮点击给 body 加 continue-portrait 直接展示加载页、竖屏隐藏 .foot 修正原版 #foot 笔误、__TM_PROGRESS 增加 0–100 钳制）、tinymc-lan-server.py（按 #__TINYMC_DATA_DO_NOT_EDIT__ 分隔符重写 zlib+base64 内联 index 尾段）、mods/tacz/mod.json（0.8.1 / 补丁39）、使用说明.txt、构建说明.txt；新增 tests/test_v44_frontend.py（入口桌面/竖屏/横屏、红底白字、白图标、无自发光、白进度条、直接进入按钮样式与点击续载、42% 进度、异常进度夹取、500 错误页白字重试、完整加载进游戏），更新 tests/test_v43_fixes.py（移除旧入口断言）、tests/test_v43_boundary.py（服务端内联一致、竖屏直接进入后 app 展示、错误弹窗仍正常）。
+测试：python3 tests/test_v44_frontend.py SUMMARY PASS；tests/test_v43_fixes.py SUMMARY PASS；tests/test_v43_boundary.py SUMMARY PASS；关键回归：test_all_guns_runtime 71/71、test_v41_survival 113/113、test_v42_creative_tabs PASS、test_v42_fixes 19/19、test_v42_zoom PASS、test_scatter_runtime PASS、test_glock_regression PASS；入口截图桌面 42% / 竖屏白图标+直接进入 / 手机横屏（v44截图/）。
+交付 TinyMC-TACZ-成品包-v44.zip、TinyMC-TACZ-源码包-v44.zip 与最终版 TinyMC-TACZ-最终版-v44.zip（外层同名文件夹，最终版内含 成品包/ 与 源码包/ 两个文件夹）。
+
+
+==================== v45 更新（2026-12-22） ====================
+1. 入口加载页：全阶段统一 MC 红底白字“正在加载资源，请耐心等待”、白色方块进度条、竖屏仅提示并可“直接进入”，页脚作者 陌尘ya。
+2. 空仓模型：按原版 TACZ 的 BOLT_CAUGHT 轨道，在最后一发射出当帧即叠加 static_bolt_caught（shoot_last 不再等动画播完才空仓）。
+3. 刀拓展包：移植 Modrinth “Knifes pack from cs2 / Shidzuko Melee Pack” 20 把刀（爪子刀、蝴蝶刀、刺刀、M9、锯齿爪刀、骷髅匕首、短剑等），含完整模型/UV/动画/音效/合成配方与创造栏“近战武器”；近战支持左键圆锥判定、0.2s 延迟出伤、冷却、击退与 melee_1/2/3 连段。
+4. 联机跨维度与同步：修复 HostChunkGen 服务端区块生成；客人可独立点燃传送门进入下界/末地并返回主世界，区块字节与房主权威一致；方块编辑跨维度同步；TACZ 枪/刀 PVP 双向服务端权威伤害。
+5. 霰弹枪伤害：每颗弹丸命中前清 invuln/lastDamage，HUD 显示 30 的霰弹枪可一枪击杀 20 血生物。
+6. 多点触控：TouchEvent 改用 changedTouches；TACZ 按钮优先接管触点；冷却中点击开火 280ms 内自动补射；边移动边点开火稳定触发，与陀螺仪并行不冲突。
+7. 实验性陀螺仪：操作设置 → 实验性陀螺仪操控（顶部开关 + 灵敏度 10%~300% + 恢复默认）；iOS Safari 13+ 点击时同步 requestPermission（需 HTTPS），Android/桌面直接监听；按四元数换算航向/俯仰增量。
+8. 陀螺仪倍镜适配：通过 TinyMC._lookScale 自动叠加 TACZ 机瞄/红点/全息/各倍率灵敏度，与鼠标/触控共用同一分倍镜设置。
+9. 散射与部位伤害：原版 Random.nextGaussian()×0.0075×inaccuracy 高斯散射（移动/腰射/狙击大狙明显生效），头/身判定按 eyeHeight±0.25；移植原版 TACZ target 靶子方块模型/贴图/配方并支持命中检测与反馈，用于多距离多状态自动实测。
+10. 自动化测试：tests/test_v45_runtime.py（刀/靶子/霰弹击杀/散射/爆头/空仓/陀螺仪）、test_v45_touch.py（真实多点触控+陀螺仪）、test_v45_tabs_target.py、test_v45_lan_crossdim.py（T1–T9）、test_v45_lan_end_pvp.py（E1–E8 末地/返回/方块/双向PVP）全部通过。
+
+==================== v45.1 修复（2026-12-23） ====================
+修复 20 把近战刀物品栏/创造栏图标不显示：原 slot 图标 64×64 被 TinyMC 按 16×16 裁切只剩透明角，统一缩放为 16×16 后创造栏「近战武器」、生存背包、快捷栏图标全部正常显示（刀模型/动画/近战判定/配方不变）。
+
+==================== v46（2026-12-23） ====================
+改动文件：
+· src/js/modapi.js —— live() 放行已加入本地房间的客机（p2pGuest.state==='joined'），联机客机 TACZ tick 恢复。
+· src/js/screens.js —— 新增全局 cmdLocate(g,a)（structure/poi/biome 与 minecraft: 前缀、省略写法、gen1/gen2 分支），case 'locate' 调用它；runCommand 中 /locate 在联机世界也本地执行。
+· src/js/cmdrun.js —— cmdExec 在 CMD_RUN 之前复用 cmdLocate。
+· src/js/p2p.js —— 允许本地房间客机本地执行 /locate。
+· mods/tacz/code.js —— PiP：attOcularCenter / buildLensClipMask 增加局部偏移参数，镜片分支把 slotAdapterOffset(rid,'scope',vis.scopeId) 传给目镜圆心与遮罩。
+· mods/tacz/mod.json —— 0.9.3 / 补丁42。
+· tinymc-lan-server.py —— 按 #__TINYMC_DATA_DO_NOT_EDIT__ 分隔符重写内联 index 尾段（单行 base64，内容为 zlib 压缩的当前 index.html）。
+构建步骤：改 src/js/* 或 mods/ 后 → python3 payload_tool.py merge → 重启 tinymc-lan-server.py；bin（payload.bin）已是含全部修复的版本。
+新增测试：tests/test_v46_fixes.py（12）、tests/test_v46_pip_adapter.py（18 项 PiP 居中 + 截图）、tests/test_v46_locate.py、tests/test_v46_lan_guest_guns.py（客机 tick/消耗/弹匣/停火/房主侧）；回归 test_pip_boundary 25/25、test_v45_lan_crossdim T1–T9、test_v45_lan_end_pvp E1–E8、test_all_guns_runtime 71/71、test_v45_runtime 全绿。
+
+==================== v46.1（2026-12-24） ====================
+改动：mods/tacz/code.js —— 新增 ammoSources()/hasInfiniteAmmoSource()/ammoBagScan()/dryAmmoMsg()，invAmmoCount/consumeInvRound 全部改用同一份供弹源；fire() 改为“先扣弹、扣成功才放枪”，扣不到直接干火并给明确提示；HUD 备弹在只有创造盒时显示 ∞；新增 __TACZ_AMMO_INFO() 诊断口。mod.json 0.9.4 / 补丁43。
+测试：新增 tests/test_v46_m134_ammo.py（13 项：热键栏/背包深处/弹药盒逐发、错弹种不放枪、没弹不放枪、创造盒无限且不扣、创造模式不扣、7 发只打 7 发、诊断口与实际一致）；回归 test_v42_fixes、test_v46_fixes、test_v45_runtime、test_all_guns_runtime、test_v46_lan_guest_guns。
+
+==================== v47 更新（2026-12-24） ====================
+1. 联机互相看到的动作与本地一致：把本地第三人称的姿态公式抽成全局 humanoidPose()，本地玩家与联机替身共用同一份（手臂 r*0.7+sw*1.5 → 与本地完全同式、含持枪抬臂、待机摆动、挥臂扭身）。替身的步速改由 net.js 的 noteNetSpeed() 用 12 tick 滑动窗口算真实速度（之前用插值后位置算，一步被摊到 3 tick，只读到 1/3 速度，腿几乎不摆、像滑行），摆幅/相位与本地同步；躯干朝向由 NetPlayer.tickPlayerBody() 完整复刻本地 tickPlayerBody 规则（行进方向为目标、视线差 >95° 加 π、缓动 0.3、头部限 50°）。p2p.js 在实体列表与客人 state 两处都上报速度。
+2. 联机第三人称持枪姿势：TACZ 的持枪抬臂原来只包了本地 playerPose，NetPlayer.pose 没包；现由 ensureRemotePoseWrap() 把替身 pose 套上同一套腰射持枪姿势，且第三人称枪模朝向改用「这具身体自己」的 pitch/yaw（之前一律用房主的头，导致客人的枪跟着房主转）。
+3. 近战刀命中生物取消击退：meleeStrike() 里删掉速度冲量，只把生物水平速度归零；所有近战走同一条路径，之后新加的刀自动生效（实测北极星 9 伤害 / 爪刀 6 / M9 6，三把水平速度均为 0、位移 ≤0.05 格）。
+4. 刀音效串音修复（严格照原包）：
+   · 三角洲：转换器原来建了「裸文件名→首个属主」的全局表，每把刀都有 melee_1.ogg 之类同名文件，于是北极星的 melee_1/draw 被解析成怜悯的。现在优先按 effect 自带归属目录解析（polaris/melee_1），只有该文件不存在才回落本刀目录/全局（保留 null_annihil 借用 annihil 的变体行为）。
+   · CS2：注入脚本原来对原包没有检视音的刀按序号硬塞 look01/02/03，第三套里混了蝴蝶刀组的 bknife_look02_b，这就是 M9 放蝴蝶刀检视音的原因。现在彻底删掉合成兜底，严格照原包 sound_effects；原包没有检视音的就静音（作者有意）。
+   · 审计：tests/audit_v47_knife_audio.py 把 31 把刀逐个与原包对照（CS2 11 把原生有检视音的照原样、其余静音；三角洲 11 把全部指向自己目录），结果 AUDIT PASS。
+5. 北极星模型核对：截图 tests/v47_polaris_compare.png 四宫格显示北极星与怜悯刀身/护手/手柄均完整，只是手柄会被第一人称手臂挡一部分，属取景遮挡，原包无缺件，美术与朝向保持原样。
+6. 测试：tests/test_v47_remote_anim.py 13/13（T0 进服、T1 镜像步速 0.216、T2 腿摆幅 0.86、T3 相位推进、T4 反相、T5 头部 ≤60°、T6 停下衰减、T7 挥臂同步、T8 挥臂抬臂、T9 躯干扭转、T10 持枪抬臂 1.4、T11 按客人自己的头算、T12 无报错）；tests/test_v47_knife_kb_snd.py 14/14。mod.json 升到 0.9.5。
+
+==================== v51（2026-12-27） ====================
+· tinymc-lan-server.py —— main() 接入 TLS：默认生成/复用本地 CA 与服务器证书，用 ssl.SSLContext 包住 ThreadingHTTPServer 的监听 socket；打印与「局域网地址.txt」统一为 https://。
+· 新增 --http 参数，保留纯 HTTP 调试；HTTP 下手机陀螺仪不可用。
+· 证书逻辑：cryptography → 系统 openssl → 内置兜底自签；证书 SAN 覆盖 127.0.0.1、::1、探测到的局域网 IP 和 --ip；IP 变化或证书 7 天内过期时自动重签。
+· 新增 /trust（证书安装说明）与 /tinymc-ca.crt（根证书下载）；HTTP 模式下 CA 下载返回 404。
+· 使用说明.txt / README.md 更新 HTTPS、证书安装与 Node 版限制；版本号 v51。
+· 页面本体未改：payload.bin / payload.shell.html / index.html / config.js / server.js 与 v50 一致。构建时只替换启动器、说明文件与版本记录。
+· 实测：https /api/health、/、/trust、/tinymc-ca.crt、wss:///p2p 房主握手；openssl verify 通过；--http 回退可用。
+· v51 合规清理（2026-12-28）：移除两个 ARR 刀包（Knifes pack from cs2 / [TACZ] DeltaForce Melee Pack）的全部移植内容——删除 mods/tacz/assets/guns/knife_*.json 31 个、assets/guns/tex/knife_*.png 31 个、textures/knife_*.png 31 个、assets/audio/knife（26 个）、assets/audio/df（73 个）；data.js 删除 31 个物品/贴图/配方/音效/近战注册并删除 melee_cs2、melee_df 两个创造栏；Languages 删除 30 条刀名翻译；mod.json 升到 0.9.6。TACZ 本体 71 枪、206 条工作台 UI 配方、11 个创造分类保持 v50 状态。

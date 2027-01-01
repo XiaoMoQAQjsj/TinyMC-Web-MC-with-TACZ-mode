@@ -1,0 +1,14 @@
+{
+ "languages": [
+  {
+   "code": "en_us",
+   "name": "English (US)",
+   "file": "Languages/en_us.lang"
+  },
+  {
+   "code": "zh_cn",
+   "name": "简体中文",
+   "file": "Languages/zh_cn.lang"
+  }
+ ]
+}
