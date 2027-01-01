@@ -267,6 +267,36 @@
     return out;
   }
 
+  // ---- payload.bin 持久缓存（Cache Storage）----
+  // GitHub Pages 只给 max-age=600，刷新/再次访问时浏览器仍可能重新下载 47MB；这里把版本化的 payload 存进浏览器本地缓存，
+  // 命中后直接读本地，不再走网络。payload.bin 内容变化时同步更新 PAYLOAD_VERSION（可用 sha256sum payload.bin 的前 16 位）。
+  var PAYLOAD_VERSION = '30632731d42c381a';
+  var PAYLOAD_CACHE_NAME = 'tinymc-payload-cache-v1';
+  function payloadCacheUrl() { return new URL('__tinymc_payload_cache__/' + PAYLOAD_VERSION, location.href).href; }
+  async function readCachedPayload() {
+    if (!window.caches) return null;
+    try {
+      var c = await caches.open(PAYLOAD_CACHE_NAME);
+      var r = await c.match(payloadCacheUrl());
+      if (!r) return null;
+      var ab = await r.arrayBuffer();
+      if (!ab || ab.byteLength < 1024) return null;
+      return new Uint8Array(ab);
+    } catch (e) { return null; }
+  }
+  async function writeCachedPayload(blob) {
+    if (!window.caches || !blob) return;
+    try {
+      var c = await caches.open(PAYLOAD_CACHE_NAME);
+      var key = payloadCacheUrl();
+      await c.put(key, new Response(blob, { headers: { 'Content-Type': 'application/octet-stream' } }));
+      try {
+        var ks = await c.keys();
+        for (var i = 0; i < ks.length; i++) { if (ks[i].url !== key) await c.delete(ks[i]); }
+      } catch (e2) {}
+    } catch (e) {}
+  }
+
   // 进 Toy 容器时直接请求横屏 + 沉浸（和游戏里 mobile.js 做的一样），失败不影响加载
   try {
     if (window.toy && toy.setContainerMode) {
@@ -303,26 +333,40 @@
           await new Promise(function (r) { setTimeout(r, 0); });
         }
       } else {
-        setPhase('正在加载资源，请耐心等待');
-        var res = await fetch('payload.bin');
-        if (!res.ok) throw new Error('下载失败（HTTP ' + res.status + '）');
-        total = Number(res.headers.get('Content-Length')) || 0;
-
-        if (res.body && res.body.getReader) {
-          var reader = res.body.getReader();
-          while (true) {
-            var step = await reader.read();
-            if (step.done) break;
-            parts.push(step.value);
-            got += step.value.length;
-            var p = total ? (got / total) * 68 : Math.min(58, 10 + Math.log(1 + got / 1048576) * 11);
-            setPct(p);
-            setPhase('正在加载资源，请耐心等待');
-          }
+        var cached = await readCachedPayload();
+        if (cached) {
+          parts.push(cached);
+          got = cached.byteLength;
+          try { sessionStorage.setItem('tinymc-payload-source', 'cache'); } catch (eS) {}
+          try { console.log('[TinyMC] payload.bin 来源：本地缓存（' + kb(got) + '），不重新下载'); } catch (eL) {}
+          setPhase('正在读取本地缓存资源，请耐心等待');
+          setPct(68);
         } else {
-          var ab = await res.arrayBuffer();
-          parts.push(new Uint8Array(ab));
-          got = ab.byteLength;
+          try { sessionStorage.setItem('tinymc-payload-source', 'network'); } catch (eS2) {}
+          try { console.log('[TinyMC] payload.bin 来源：网络下载'); } catch (eL2) {}
+          setPhase('正在加载资源，请耐心等待');
+          var res = await fetch('payload.bin', { cache: 'no-store' });
+          if (!res.ok) throw new Error('下载失败（HTTP ' + res.status + '）');
+          total = Number(res.headers.get('Content-Length')) || 0;
+
+          if (res.body && res.body.getReader) {
+            var reader = res.body.getReader();
+            while (true) {
+              var step = await reader.read();
+              if (step.done) break;
+              parts.push(step.value);
+              got += step.value.length;
+              var p = total ? (got / total) * 68 : Math.min(58, 10 + Math.log(1 + got / 1048576) * 11);
+              setPct(p);
+              setPhase('正在加载资源，请耐心等待');
+            }
+          } else {
+            var ab = await res.arrayBuffer();
+            parts.push(new Uint8Array(ab));
+            got = ab.byteLength;
+          }
+          // 下完立刻写入本地缓存，之后刷新 / 再次访问 / 导入后自动刷新都直接从本地读
+          if (got > 1024) { await writeCachedPayload(new Blob(parts, { type: 'application/octet-stream' })); }
         }
       }
 
