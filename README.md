@@ -18,7 +18,7 @@
 
 不想装 Python？直接打开 GitHub Pages 地址就能在浏览器里玩：
 
-**https://xiaomoqaqjsj.github.io/TinyMC-Web-MC-with-TACZ-mode/**
+**https://xiaomoqaqjsj.github.io/TinyMC_Web-MC-with-TACZ-mode/**
 
 - 在线版只支持单机，不支持局域网联机；
 - 首次进入后，在游戏内 **模组设置 → 重新导入 TaCZ（官方 jar）** 选择你自己合法拥有的官方 TaCZ jar（推荐 1.2.0-hotfix2）即可，资源会保存在浏览器缓存中；
