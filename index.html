@@ -374,7 +374,7 @@
   // ---- payload.bin 持久缓存（Cache Storage）----
   // GitHub Pages 只给 max-age=600，刷新/再次访问时浏览器仍可能重新下载 47MB；这里把版本化的 payload 存进浏览器本地缓存，
   // 命中后直接读本地，不再走网络。payload.bin 内容变化时同步更新 PAYLOAD_VERSION（可用 sha256sum payload.bin 的前 16 位）。
-  var PAYLOAD_VERSION = '8711d1b55dda3094';
+  var PAYLOAD_VERSION = '2a044a7e5abb312e';
   var PAYLOAD_CACHE_NAME = 'tinymc-payload-cache-v1';
   function payloadCacheUrl() { return new URL('__tinymc_payload_cache__/' + PAYLOAD_VERSION, location.href).href; }
   async function readCachedPayload() {
@@ -538,14 +538,36 @@
       try {
         var existing = JSON.parse(localStorage.getItem('TinyMC-usermods') || '[]') || [];
         var hasTacz = Array.isArray(existing) && existing.some(function (m) { return m && m.id === 'tacz' && m.dataJs && m.codeJs; });
-        if (!hasTacz && location.protocol !== 'file:') {
-          var rs = await Promise.all([
-            fetch('mods/tacz/data.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }),
-            fetch('mods/tacz/code.js').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
-          ]);
-          if (rs[0] && rs[1]) {
+        if (!hasTacz) {
+          var taczData = '', taczCode = '';
+          try {
+            // 优先使用 payload 内置的 TACZ 模组脚本：手动导入资源包后完全离线，不再卡在 98% 等网络
+            var bm = html.match(/<script id="tacz-mod-bundle" type="text\/plain">([A-Za-z0-9+/=]+)<\/script>/);
+            if (bm) {
+              var b64bin = atob(bm[1]);
+              var b64gz = new Uint8Array(b64bin.length);
+              for (var bi = 0; bi < b64bin.length; bi++) b64gz[bi] = b64bin.charCodeAt(bi);
+              var b64txt = await new Response(new Blob([b64gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+              var b64arr = JSON.parse(b64txt);
+              taczData = b64arr[0] || '';
+              taczCode = b64arr[1] || '';
+            }
+          } catch (eBundle) { try { console.warn('[TinyMC] 读取内置 TACZ 模组脚本失败：', eBundle); } catch (eB0) {} }
+          if ((!taczData || !taczCode) && location.protocol !== 'file:') {
+            // 旧版 payload 没有内置脚本时再走网络兜底，加 20 秒上限避免一直卡在 98%
+            var fetchWithTimeout = function (url) {
+              return Promise.race([
+                fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }),
+                new Promise(function (resolve) { setTimeout(function () { resolve(''); }, 20000); })
+              ]);
+            };
+            var rs = await Promise.all([fetchWithTimeout('mods/tacz/data.js'), fetchWithTimeout('mods/tacz/code.js')]);
+            taczData = rs[0] || '';
+            taczCode = rs[1] || '';
+          }
+          if (taczData && taczCode) {
             existing = (Array.isArray(existing) ? existing : []).filter(function (m) { return m && m.id !== 'tacz'; });
-            existing.push({ id: 'tacz', name: 'TACZ 枪械', brief: '陌尘yaQAQ移植', dataJs: rs[0], codeJs: rs[1], textures: {} });
+            existing.push({ id: 'tacz', name: 'TACZ 枪械', brief: '陌尘yaQAQ移植', dataJs: taczData, codeJs: taczCode, textures: {} });
             localStorage.setItem('TinyMC-usermods', JSON.stringify(existing));
           }
         }
