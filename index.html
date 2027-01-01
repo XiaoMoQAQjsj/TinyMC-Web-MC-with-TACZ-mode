@@ -270,7 +270,7 @@
   // ---- payload.bin 持久缓存（Cache Storage）----
   // GitHub Pages 只给 max-age=600，刷新/再次访问时浏览器仍可能重新下载 47MB；这里把版本化的 payload 存进浏览器本地缓存，
   // 命中后直接读本地，不再走网络。payload.bin 内容变化时同步更新 PAYLOAD_VERSION（可用 sha256sum payload.bin 的前 16 位）。
-  var PAYLOAD_VERSION = '30632731d42c381a';
+  var PAYLOAD_VERSION = '5f80dbd0dfcb757a';
   var PAYLOAD_CACHE_NAME = 'tinymc-payload-cache-v1';
   function payloadCacheUrl() { return new URL('__tinymc_payload_cache__/' + PAYLOAD_VERSION, location.href).href; }
   async function readCachedPayload() {

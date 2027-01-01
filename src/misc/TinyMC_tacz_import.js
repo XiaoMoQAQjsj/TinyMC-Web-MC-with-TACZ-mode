@@ -3199,14 +3199,14 @@
       els.desc.textContent = L('选择你合法拥有的官方 TaCZ 1.20.1 模组 jar（推荐 1.2.0-hotfix2）。') + '\n' +
         L('浏览器直接解压并解析 jar/zip（无需服务端转换），资源保存在浏览器缓存（IndexedDB）；也可导入手动解压后重新打包的 .zip。') + '\n' +
         L('页面导入模式下为保证资源相同，不支持局域网联机。');
-      els.file.accept = '.jar,application/java-archive';
+      els.file.accept = '.jar,.zip,application/java-archive,application/zip,application/x-zip-compressed';
     } else {
       els.title.textContent = L('导入 TaCZ 拓展包');
       els.desc.textContent = L('选择 TaCZ 拓展包 / 枪包（.jar 或 .zip）。') + '\n' +
         L('浏览器直接解压并解析拓展包（无需服务端转换，离线也可导入），自动识别 gunpack.meta.json / 嵌套文件夹 / assets 与 data 根目录；若 jar 无法解析，可手动解压后重新打包成 .zip 再导入。') + '\n' +
         L('需要先在本机导入过官方 TaCZ jar（浏览器缓存中的官方主包作为参考资源）；拓展包内枪械会使用其自带的中英文或其他语言名称，没有翻译则保留原始名称。') + '\n' +
         L('导入后保存在浏览器缓存，刷新页面生效；损坏或不含枪械数据的包会被拒绝。');
-      els.file.accept = '.jar,.zip,application/java-archive,application/zip';
+      els.file.accept = '.jar,.zip,application/java-archive,application/zip,application/x-zip-compressed';
     }
     mask.style.display = 'flex';
     if (mask._taczRefresh) mask._taczRefresh();
