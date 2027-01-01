@@ -93,8 +93,36 @@
   .tip.fade{opacity:0}
   #slow{
     font-size:12px;color:#ffffff;background:rgba(255,255,255,.12);
-    border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:5px 12px
+    border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:5px 12px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center
   }
+  #slow[hidden]{display:none}
+  #manualOpen{
+    padding:3px 10px;border:1px solid rgba(255,255,255,.75);border-radius:99px;
+    background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:12px;cursor:pointer
+  }
+  #manualMask{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(0,0,0,.42);backdrop-filter:blur(3px)
+  }
+  #manualMask[hidden]{display:none}
+  #manualBox{
+    width:min(420px,92vw);padding:20px 22px;border-radius:14px;text-align:left;
+    background:#e3283b;border:1.5px solid rgba(255,255,255,.85);color:#fff;
+    box-shadow:0 14px 40px rgba(0,0,0,.35)
+  }
+  #manualBox h2{margin:0 0 8px;font-size:17px;font-weight:700}
+  #manualBox p{margin:0 0 10px;font-size:13px;line-height:1.65;color:#fff}
+  #manualBox .manualBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  #manualBox button{
+    padding:9px 16px;border-radius:10px;border:1.5px solid rgba(255,255,255,.9);
+    background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:13.5px;cursor:pointer
+  }
+  #manualBox button:hover{background:rgba(255,255,255,.24)}
+  #manualBox button:disabled{opacity:.55;cursor:default}
+  #manualMsg{margin-top:12px;font-size:12.5px;line-height:1.55;min-height:1.4em;word-break:break-word}
+  #manualMsg.ok{color:#d4ffd4}
+  #manualMsg.bad{color:#ffe0e0}
   .err{display:none;max-width:min(440px,88vw);padding:18px 20px;border-radius:14px;
     background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px)}
   .err h2{margin:0 0 8px;font-size:16px;color:#ffffff;font-weight:600}
@@ -161,7 +189,7 @@
 /* 入口加载页多语言：环境是中文就保持中文，其它语言显示英文 */
 (function(){
   var ZH = /^zh/i.test((navigator.language || navigator.userLanguage || ''));
-  var D = {"网页里的 Minecraft": "Minecraft in your browser", "正在准备": "Preparing", "小提示：一开始需要下载游戏资源": "Tip: the game needs to download its resources first", "网络有点慢，仍在继续加载…": "The network is slow, still loading...", "加载失败": "Loading failed", "重试": "Retry", "请把手机横过来：TinyMC 是横屏游戏": "Please rotate your phone: TinyMC is landscape-only", "直接进入": "Enter anyway", "非官方 Minecraft 粉丝作品": "Unofficial Minecraft fan project", "需要启用 JavaScript 才能加载 TinyMC。": "JavaScript is required to load TinyMC.", "正在加载资源，请耐心等待": "Loading resources, please wait", "当前浏览器版本过旧，不支持页面解压。请更新浏览器后重试。": "This browser is too old to unpack the page. Please update it and try again.", "未知错误": "Unknown error", "正在连接": "Connecting", "小提示：卡住不动的话，刷新一次往往就好了。": "Tip: if it hangs, a refresh usually helps.", "小提示：手机横过来就好，游戏是横屏的。": "Tip: rotate your phone - the game is landscape.", "小提示：声音和画质都可以在游戏内的设置里调。": "Tip: sound and graphics can be changed in Settings.", "小提示：世界会自动保存在这台设备上。": "Tip: worlds are saved automatically on this device.", "加载进度": "Loading progress"};
+  var D = {"网页里的 Minecraft": "Minecraft in your browser", "正在准备": "Preparing", "小提示：一开始需要下载游戏资源": "Tip: the game needs to download its resources first", "网络有点慢，仍在继续加载…": "The network is slow, still loading...", "加载失败": "Loading failed", "重试": "Retry", "请把手机横过来：TinyMC 是横屏游戏": "Please rotate your phone: TinyMC is landscape-only", "直接进入": "Enter anyway", "非官方 Minecraft 粉丝作品": "Unofficial Minecraft fan project", "需要启用 JavaScript 才能加载 TinyMC。": "JavaScript is required to load TinyMC.", "正在加载资源，请耐心等待": "Loading resources, please wait", "当前浏览器版本过旧，不支持页面解压。请更新浏览器后重试。": "This browser is too old to unpack the page. Please update it and try again.", "未知错误": "Unknown error", "正在连接": "Connecting", "小提示：卡住不动的话，刷新一次往往就好了。": "Tip: if it hangs, a refresh usually helps.", "小提示：手机横过来就好，游戏是横屏的。": "Tip: rotate your phone - the game is landscape.", "小提示：声音和画质都可以在游戏内的设置里调。": "Tip: sound and graphics can be changed in Settings.", "小提示：世界会自动保存在这台设备上。": "Tip: worlds are saved automatically on this device.", "加载进度": "Loading progress", "网络有点慢，仍在继续加载…": "The network is slow, still loading...", "手动导入资源包": "Import resource file", "下载较慢？手动导入资源包": "Slow download? Import the resource file", "可以选择本地的 payload.bin 资源包（就是游戏目录里的那个 .bin）。校验通过后会保存到浏览器缓存，下次直接加载，不再重新下载。": "Choose your local payload.bin resource file (the .bin in the game folder). It is verified and saved to browser cache, so next time it loads directly without downloading.", "继续等待下载": "Keep waiting", "正在校验资源包…": "Verifying resource file...", "资源包校验通过，正在保存到本地缓存…": "Verified. Saving to browser cache...", "校验失败：文件不是有效的 payload.bin 资源包": "Verification failed: not a valid payload.bin resource file", "校验失败：资源包版本与当前页面不一致，请使用同一版本的 payload.bin": "Verification failed: version does not match this page. Please use the matching payload.bin", "校验失败：无法读取文件": "Verification failed: cannot read the file", "资源包已保存，下次将直接从本地缓存加载": "Saved. Next time it will load directly from local cache", "校验通过，正在使用该资源包加载…": "Verified. Loading with this resource file..."};
   window.__TM_ZH = ZH;
   window.__TM_T = function(s){ if (ZH || s == null) return s; return D[s] || s; };
   function walk(root){
@@ -191,7 +219,7 @@
   <div class="meter" id="meter" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
   <div class="meta"><b id="phase">正在准备</b><span id="pct">0%</span></div>
   <p class="tip" id="tip">小提示：一开始需要下载游戏资源</p>
-  <div id="slow" hidden>网络有点慢，仍在继续加载…</div>
+  <div id="slow" hidden><span>网络有点慢，仍在继续加载…</span><button id="manualOpen" type="button">手动导入资源包</button></div>
   <div class="err" id="err" role="alert">
     <h2>加载失败</h2>
     <p id="errMsg"></p>
@@ -200,6 +228,18 @@
   </div>
 </main>
 <div id="rotate"><div class="phone"></div><p>请把手机横过来：TinyMC 是横屏游戏</p><button id="continue" type="button">直接进入</button></div>
+<div id="manualMask" hidden>
+  <div id="manualBox" role="dialog" aria-modal="true" aria-label="手动导入资源包">
+    <h2>下载较慢？手动导入资源包</h2>
+    <p>可以选择本地的 payload.bin 资源包（就是游戏目录里的那个 .bin）。校验通过后会保存到浏览器缓存，下次直接加载，不再重新下载。</p>
+    <input id="manualFile" type="file" accept=".bin,application/octet-stream,application/gzip" hidden>
+    <div class="manualBtns">
+      <button id="manualPick" type="button">手动导入资源包</button>
+      <button id="manualWait" type="button">继续等待下载</button>
+    </div>
+    <div id="manualMsg"></div>
+  </div>
+</div>
 <div class="foot">非官方 Minecraft 粉丝作品</div>
 <noscript>需要启用 JavaScript 才能加载 TinyMC。</noscript>
 <script>
@@ -252,12 +292,76 @@
     phase.parentNode.style.display = 'none';
     tip.style.display = 'none';
     slow.hidden = true;
+    downloadInFlight = false; manualApply = null; hideManual();
     errMsg.textContent = message || '未知错误';
     err.style.display = 'block';
   }
   var contBtn = $('continue');
   if (contBtn) contBtn.addEventListener('click', function () { document.body.classList.add('continue-portrait'); });
   $('retry').addEventListener('click', function () { location.reload(); });
+
+  // ---- 下载过久时手动导入 payload.bin：SHA-256 前16位需与 PAYLOAD_VERSION 一致，校验通过写入 Cache Storage ----
+  var manualMask = $('manualMask'), manualFile = $('manualFile'), manualPick = $('manualPick'),
+      manualWait = $('manualWait'), manualMsg = $('manualMsg'), manualOpen = $('manualOpen');
+  var downloadInFlight = false;
+  var manualApply = null;       // main() 注入：接收校验通过的 Uint8Array 并中止网络下载
+  var manualBusy = false;
+  function showManual() {
+    if (!downloadInFlight || !manualMask) return;
+    manualMask.hidden = false;
+    manualMsg.textContent = '';
+    manualMsg.className = '';
+  }
+  function hideManual() { if (manualMask) manualMask.hidden = true; }
+  function setManualMsg(text, cls) {
+    if (!manualMsg) return;
+    manualMsg.textContent = window.__TM_T ? __TM_T(text) : text;
+    manualMsg.className = cls || '';
+  }
+  function hexFirst16(buf) {
+    var u = new Uint8Array(buf), s = '';
+    for (var i = 0; i < 8; i++) { var h = u[i].toString(16); s += (h.length < 2 ? '0' : '') + h; }
+    return s;
+  }
+  async function handleManualFile(file) {
+    if (!file || manualBusy) return;
+    manualBusy = true;
+    if (manualPick) manualPick.disabled = true;
+    setManualMsg('正在校验资源包…', '');
+    try {
+      var u8 = new Uint8Array(await file.arrayBuffer());
+      if (u8.length < 1024 || u8[0] !== 0x1f || u8[1] !== 0x8b) throw new Error('invalid');
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        var hb = await crypto.subtle.digest('SHA-256', u8);
+        var hv = hexFirst16(hb);
+        if (hv !== PAYLOAD_VERSION) {
+          setManualMsg('校验失败：资源包版本与当前页面不一致，请使用同一版本的 payload.bin', 'bad');
+          return;
+        }
+      }
+      setManualMsg('资源包校验通过，正在保存到本地缓存…', '');
+      await writeCachedPayload(new Blob([u8], { type: 'application/octet-stream' }));
+      if (downloadInFlight && manualApply) {
+        setManualMsg('校验通过，正在使用该资源包加载…', 'ok');
+        hideManual();
+        manualApply(u8);
+      } else {
+        setManualMsg('资源包已保存，下次将直接从本地缓存加载', 'ok');
+        setTimeout(hideManual, 1600);
+      }
+    } catch (err) {
+      setManualMsg('校验失败：文件不是有效的 payload.bin 资源包', 'bad');
+    } finally {
+      manualBusy = false;
+      if (manualPick) manualPick.disabled = false;
+      try { manualFile.value = ''; } catch (e0) {}
+    }
+  }
+  if (manualPick) manualPick.addEventListener('click', function () { try { manualFile.click(); } catch (e) {} });
+  if (manualOpen) manualOpen.addEventListener('click', showManual);
+  if (manualWait) manualWait.addEventListener('click', hideManual);
+  if (manualFile) manualFile.addEventListener('change', function () { var f = manualFile.files && manualFile.files[0]; if (f) handleManualFile(f); });
+  if (manualMask) manualMask.addEventListener('click', function (ev) { if (ev.target === manualMask) hideManual(); });
 
   function join(parts) {
     var n = 0, i;
@@ -270,7 +374,7 @@
   // ---- payload.bin 持久缓存（Cache Storage）----
   // GitHub Pages 只给 max-age=600，刷新/再次访问时浏览器仍可能重新下载 47MB；这里把版本化的 payload 存进浏览器本地缓存，
   // 命中后直接读本地，不再走网络。payload.bin 内容变化时同步更新 PAYLOAD_VERSION（可用 sha256sum payload.bin 的前 16 位）。
-  var PAYLOAD_VERSION = '5f80dbd0dfcb757a';
+  var PAYLOAD_VERSION = '8711d1b55dda3094';
   var PAYLOAD_CACHE_NAME = 'tinymc-payload-cache-v1';
   function payloadCacheUrl() { return new URL('__tinymc_payload_cache__/' + PAYLOAD_VERSION, location.href).href; }
   async function readCachedPayload() {
@@ -314,6 +418,7 @@
       var inlineChunks = document.querySelectorAll('script.payload-chunk');
       if (inlineChunks && inlineChunks.length) {
         // 单文件版：资源就在这张页面里（base64 分了几段），不用再下载
+        clearTimeout(slowTimer);
         setPhase('正在加载资源，请耐心等待');
         for (var t0 = 0; t0 < inlineChunks.length; t0++) total += (inlineChunks[t0].textContent.length >> 2) * 3;
         for (var ci = 0; ci < inlineChunks.length; ci++) {
@@ -335,6 +440,7 @@
       } else {
         var cached = await readCachedPayload();
         if (cached) {
+          clearTimeout(slowTimer);
           parts.push(cached);
           got = cached.byteLength;
           try { sessionStorage.setItem('tinymc-payload-source', 'cache'); } catch (eS) {}
@@ -345,28 +451,54 @@
           try { sessionStorage.setItem('tinymc-payload-source', 'network'); } catch (eS2) {}
           try { console.log('[TinyMC] payload.bin 来源：网络下载'); } catch (eL2) {}
           setPhase('正在加载资源，请耐心等待');
-          var res = await fetch('payload.bin', { cache: 'no-store' });
-          if (!res.ok) throw new Error('下载失败（HTTP ' + res.status + '）');
-          total = Number(res.headers.get('Content-Length')) || 0;
-
-          if (res.body && res.body.getReader) {
-            var reader = res.body.getReader();
-            while (true) {
-              var step = await reader.read();
-              if (step.done) break;
-              parts.push(step.value);
-              got += step.value.length;
-              var p = total ? (got / total) * 68 : Math.min(58, 10 + Math.log(1 + got / 1048576) * 11);
-              setPct(p);
-              setPhase('正在加载资源，请耐心等待');
+          downloadInFlight = true;
+          var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          var manualChosen = null;
+          manualApply = function (u8) { manualChosen = u8; try { if (ac) ac.abort(); } catch (eAb) {} };
+          clearTimeout(slowTimer);
+          slowTimer = setTimeout(function () { slow.hidden = false; showManual(); }, 12000);
+          try {
+            var res = await fetch('payload.bin', { cache: 'no-store', signal: ac ? ac.signal : undefined });
+            if (!res.ok) throw new Error('下载失败（HTTP ' + res.status + '）');
+            total = Number(res.headers.get('Content-Length')) || 0;
+            if (res.body && res.body.getReader) {
+              var reader = res.body.getReader();
+              while (true) {
+                var step = await reader.read();
+                if (step.done || manualChosen) break;
+                parts.push(step.value);
+                got += step.value.length;
+                var p = total ? (got / total) * 68 : Math.min(58, 10 + Math.log(1 + got / 1048576) * 11);
+                setPct(p);
+                setPhase('正在加载资源，请耐心等待');
+              }
+            } else if (!manualChosen) {
+              var ab2 = await res.arrayBuffer();
+              parts.push(new Uint8Array(ab2));
+              got = ab2.byteLength;
             }
-          } else {
-            var ab = await res.arrayBuffer();
-            parts.push(new Uint8Array(ab));
-            got = ab.byteLength;
+          } catch (eNet) {
+            if (!manualChosen) {
+              // 用户取消的 AbortError 只有在没有手动资源包时才算下载失败
+              if (!(ac && ac.signal && ac.signal.aborted)) throw eNet;
+            }
           }
-          // 下完立刻写入本地缓存，之后刷新 / 再次访问 / 导入后自动刷新都直接从本地读
-          if (got > 1024) { await writeCachedPayload(new Blob(parts, { type: 'application/octet-stream' })); }
+          clearTimeout(slowTimer);
+          slow.hidden = true;
+          downloadInFlight = false;
+          if (manualApply) manualApply = null;
+          hideManual();
+          if (manualChosen) {
+            parts = [manualChosen];
+            got = manualChosen.length;
+            total = manualChosen.length;
+            try { sessionStorage.setItem('tinymc-payload-source', 'manual'); } catch (eSM) {}
+            try { console.log('[TinyMC] payload.bin 来源：手动导入资源包（已校验并写入缓存）'); } catch (eLM) {}
+            setPct(68);
+          } else {
+            // 下完立刻写入本地缓存，之后刷新 / 再次访问 / 导入后自动刷新都直接从本地读
+            if (got > 1024) { await writeCachedPayload(new Blob(parts, { type: 'application/octet-stream' })); }
+          }
         }
       }
 

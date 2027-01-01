@@ -55,7 +55,8 @@ class Model:
         idx = {}
         for b in bones:
             idx[b['name']] = b
-            self.bones[b['name']] = {'name': b['name'], 'parent': None, 'children': [], 'rot': [0, 0, 0], 'pos': [0, 0, 0], 'cubes': []}
+            self.bones[b['name']] = {'name': b['name'], 'parent': None, 'children': [], 'rot': [0, 0, 0], 'pos': [0, 0, 0], 'cubes': [],
+                                      'rawPivot': list(b.get('pivot') or [0, 0, 0])[:3], 'isRoot': b.get('parent') is None}
         for b in bones:
             name = b['name']
             part = self.bones[name]

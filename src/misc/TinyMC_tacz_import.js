@@ -239,7 +239,8 @@
     for (var i = 0; i < bonesArr.length; i++) {
       var b = bonesArr[i], nm = b.name;
       idx[nm] = b;
-      bones[nm] = { name: nm, parent: null, children: [], rot: [0,0,0], pos: [0,0,0], cubes: [] };
+      bones[nm] = { name: nm, parent: null, children: [], rot: [0,0,0], pos: [0,0,0], cubes: [],
+        rawPivot: Array.isArray(b.pivot) ? b.pivot.slice(0, 3) : [0, 0, 0], isRoot: b.parent === undefined || b.parent === null };
       order.push(nm);
     }
     var selfM = {
@@ -328,6 +329,8 @@
     for (var b2 = 0; b2 < bonesArr.length; b2++) {
       var raw = bonesArr[b2], nm = raw.name, part = bones[nm], parent = raw.parent === undefined ? null : raw.parent;
       part.parent = parent;
+      part.rawPivot = Array.isArray(raw.pivot) ? raw.pivot.slice(0, 3) : [0, 0, 0];
+      part.isRoot = parent === null || parent === undefined;
       part.pos = [convPivot(raw, 0), convPivot(raw, 1), convPivot(raw, 2)];
       if (raw.rotation) part.rot = [raw.rotation[0] * Math.PI / 180, raw.rotation[1] * Math.PI / 180, raw.rotation[2] * Math.PI / 180];
       if (parent !== null && bones[parent]) bones[parent].children.push(part); else roots.push(part);
@@ -466,6 +469,210 @@
     }
     return out;
   }
+  // ============================================================
+  // glTF 动画解析（对齐原版 TaCZ Animations.createControllerFromGltf）
+  // 原版 GunDisplay.animation 指向 ResourceLocation：先找 animations/<id>.animation.json，
+  // 找不到再找 animations/<id>.gltf（GltfManager），并按原版算法把 glTF 节点轨道
+  // 转成相对 Bedrock 模型骨骼的旋转/位移/缩放。
+  // ============================================================
+  function isGltfAnimJson(j) {
+    return !!(j && typeof j === 'object' && Array.isArray(j.animations) && Array.isArray(j.nodes) && j.asset && !Array.isArray(j.animations[0] && j.animations[0].bones));
+  }
+  function gltfReadBuffer(gltf, bufIdx, cache) {
+    if (cache[bufIdx]) return cache[bufIdx];
+    var bufDef = (gltf.buffers || [])[bufIdx] || {};
+    var uri = String(bufDef.uri || '');
+    var u8;
+    if (uri.indexOf('data:') === 0) {
+      var comma = uri.indexOf(',');
+      u8 = dataB64ToU8(uri.slice(comma + 1));
+    } else if (typeof uri === 'string' && uri.length) {
+      // 相对路径 .bin：调用方如需支持可在 gltf.__extFiles 里预先放入
+      var ext = gltf.__extFiles && gltf.__extFiles[uri];
+      if (!ext) throw new Error('glTF 外部 buffer 不支持: ' + uri.slice(0, 60));
+      u8 = ext;
+    } else {
+      u8 = new Uint8Array(0);
+    }
+    cache[bufIdx] = u8;
+    return u8;
+  }
+  function gltfReadAccessor(gltf, accIdx, bufCache) {
+    var acc = (gltf.accessors || [])[accIdx];
+    if (!acc) return [];
+    var comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 }[acc.type] || 1;
+    var count = acc.count || 0;
+    var type = acc.componentType;
+    var size = type === 5126 || type === 5125 ? 4 : (type === 5123 || type === 5122 ? 2 : 1);
+    var bv = (gltf.bufferViews || [])[acc.bufferView];
+    if (!bv) return [];
+    var u8 = gltfReadBuffer(gltf, bv.buffer || 0, bufCache);
+    var base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+    var stride = bv.byteStride || (comps * size);
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var norm = acc.normalized === true, out = [];
+    function readOne(off) {
+      var v;
+      if (type === 5126) v = dv.getFloat32(off, true);
+      else if (type === 5123) v = dv.getUint16(off, true);
+      else if (type === 5121) v = dv.getUint8(off);
+      else if (type === 5125) v = dv.getUint32(off, true);
+      else if (type === 5122) v = dv.getInt16(off, true);
+      else v = dv.getInt8(off);
+      if (norm) {
+        if (type === 5123) v = v / 65535;
+        else if (type === 5121) v = v / 255;
+        else if (type === 5122) v = Math.max(v / 32767, -1);
+        else if (type === 5120) v = Math.max(v / 127, -1);
+      }
+      return v;
+    }
+    for (var i = 0; i < count; i++) {
+      var row = [], off0 = base + i * stride;
+      for (var c = 0; c < comps; c++) row.push(readOne(off0 + c * size));
+      out.push(row);
+    }
+    return out;
+  }
+  function gltfQuatNormalize(q) {
+    var m = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+    if (m < 1e-12) return [0, 0, 0, 1];
+    return [q[0] / m, q[1] / m, q[2] / m, q[3] / m];
+  }
+  function gltfQuatMul(a, b) {
+    return [
+      a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+      a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+      a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+    ];
+  }
+  function gltfQuatInv(q) {
+    var m2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+    if (m2 < 1e-20) return [0, 0, 0, 1];
+    return [-q[0] / m2, -q[1] / m2, -q[2] / m2, q[3] / m2];
+  }
+  function gltfEulerToQuat(pitch, yaw, roll) {
+    // 与 MathUtil.toQuaternion(pitch, yaw, roll) 完全一致：Z(roll) * Y(yaw) * X(pitch)
+    var cy = Math.cos(roll * 0.5), sy = Math.sin(roll * 0.5);
+    var cp = Math.cos(yaw * 0.5), sp = Math.sin(yaw * 0.5);
+    var cr = Math.cos(pitch * 0.5), sr = Math.sin(pitch * 0.5);
+    return [cy * cp * sr - sy * sp * cr, sy * cp * sr + cy * sp * cr, sy * cp * cr - cy * sp * sr, cy * cp * cr + sy * sp * sr];
+  }
+  function gltfQuatToEuler(q) {
+    // 与 MathUtil.toEulerAngles(float[]) 完全一致
+    var sinrCosp = 2 * (q[3] * q[0] + q[1] * q[2]);
+    var cosrCosp = 1 - 2 * (q[0] * q[0] + q[1] * q[1]);
+    var x = Math.atan2(sinrCosp, cosrCosp);
+    var sinp = 2 * (q[3] * q[1] - q[2] * q[0]);
+    var y = Math.abs(sinp) >= 1 ? (sinp < 0 ? -1 : 1) * Math.PI / 2 : Math.asin(sinp);
+    var sinyCosp = 2 * (q[3] * q[2] + q[1] * q[0]);
+    var cosyCosp = 1 - 2 * (q[1] * q[1] + q[2] * q[2]);
+    var z = Math.atan2(sinyCosp, cosyCosp);
+    return [x, y, z];
+  }
+  function gltfSlerp(a, b, t) {
+    var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+    var bx = b[0], by = b[1], bz = b[2], bw = b[3];
+    if (dot < 0) { dot = -dot; bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    if (dot > 0.9995) {
+      return gltfQuatNormalize([a[0] + (bx - a[0]) * t, a[1] + (by - a[1]) * t, a[2] + (bz - a[2]) * t, a[3] + (bw - a[3]) * t]);
+    }
+    var th = Math.acos(Math.max(-1, Math.min(1, dot)));
+    var sth = Math.sin(th);
+    if (Math.abs(sth) < 1e-9) return [a[0], a[1], a[2], a[3]];
+    var wa = Math.sin((1 - t) * th) / sth, wb = Math.sin(t * th) / sth;
+    return [a[0] * wa + bx * wb, a[1] * wa + by * wb, a[2] * wa + bz * wb, a[3] * wa + bw * wb];
+  }
+  function gltfSampleChannel(times, vals, interp, isQuat, t) {
+    var n = times.length;
+    if (!n || !vals.length) return null;
+    // SPLINE 输出为 每关键帧 3 组（入切线/值/出切线）；原版也只按关键帧取值，这里取中间主值并按线性处理
+    var spline = false;
+    if (vals.length === n * 3) { spline = true; }
+    function raw(i) {
+      if (!spline) return vals[i] || null;
+      return vals[i * 3 + 1] || null;
+    }
+    if (t <= times[0][0]) return raw(0);
+    if (t >= times[n - 1][0]) return raw(n - 1);
+    var lo = 0, hi = n - 1;
+    while (lo + 1 < hi) { var mid = (lo + hi) >> 1; if (times[mid][0] <= t) lo = mid; else hi = mid; }
+    var t0 = times[lo][0], t1 = times[hi][0];
+    var span = t1 - t0, al = span > 1e-12 ? (t - t0) / span : 1;
+    var v0 = raw(lo), v1 = raw(hi);
+    if (!v0) v0 = v1; if (!v1) v1 = v0;
+    if (!v0 || !v1) return null;
+    if (interp === 'STEP' || !al) return v0;
+    if (isQuat) return gltfSlerp(gltfQuatNormalize(v0), gltfQuatNormalize(v1), al);
+    var out = [];
+    for (var k = 0; k < v0.length; k++) out.push(v0[k] + (v1[k] - v0[k]) * al);
+    return out;
+  }
+  function loadGltfAnimFile(gltf, modelInfo) {
+    var out = {}, bufCache = {}, nodes = gltf.nodes || [];
+    var anims = gltf.animations || [];
+    for (var ai = 0; ai < anims.length; ai++) {
+      var an = anims[ai] || {}, name = String(an.name || '');
+      if (!name || !animWanted(name)) continue;
+      var chans = [], maxT = 0;
+      var rawChannels = Array.isArray(an.channels) ? an.channels : [];
+      for (var ci = 0; ci < rawChannels.length; ci++) {
+        var ch = rawChannels[ci] || {}, target = ch.target || {};
+        var nodeIdx = target.node, path = String(target.path || '');
+        if (nodeIdx === undefined || nodeIdx === null) continue;
+        if (path !== 'rotation' && path !== 'translation' && path !== 'scale') continue;
+        var nodeName = (nodes[nodeIdx] || {}).name;
+        if (!nodeName || !modelInfo.bones[nodeName]) continue;
+        var sampler = (an.samplers || [])[ch.sampler];
+        if (!sampler) continue;
+        var times, vals;
+        try { times = gltfReadAccessor(gltf, sampler.input, bufCache); vals = gltfReadAccessor(gltf, sampler.output, bufCache); } catch (eAcc) { continue; }
+        if (!times.length || !vals.length) continue;
+        for (var ti = 0; ti < times.length; ti++) { var tv = Number(times[ti][0]); if (finiteNum(tv) && tv > maxT) maxT = tv; }
+        chans.push({ node: nodeName, path: path, times: times, vals: vals, interp: String(sampler.interpolation || 'LINEAR').toUpperCase() });
+      }
+      if (!chans.length) continue;
+      var len = maxT > 0 ? maxT : 0.1;
+      var bones = {};
+      for (var cj = 0; cj < chans.length; cj++) {
+        (function (ch) {
+          var boneName = ch.node, bInfo = modelInfo.bones[boneName], entry = bones[boneName] || (bones[boneName] = {});
+          if (ch.path === 'rotation') {
+            var invBase = gltfQuatInv(gltfEulerToQuat(bInfo.rot[0], bInfo.rot[1], bInfo.rot[2]));
+            entry.r = { sample: function (t) {
+              var q = gltfSampleChannel(ch.times, ch.vals, ch.interp, true, t);
+              if (!q) return [0, 0, 0];
+              var e = gltfQuatToEuler(q);
+              var qAdj = gltfEulerToQuat(-e[0], -e[1], e[2]);
+              var qf = gltfQuatMul(invBase, qAdj);
+              return gltfQuatToEuler(qf); // radians；bakeAnim 会转成度
+            } };
+          } else if (ch.path === 'translation') {
+            var rec;
+            if (bInfo.isRoot) rec = [bInfo.rawPivot[0] / 16, -bInfo.rawPivot[1] / 16, bInfo.rawPivot[2] / 16];
+            else rec = [bInfo.pos[0] / 16, bInfo.pos[1] / 16, bInfo.pos[2] / 16];
+            entry.p = { sample: function (t) {
+              var v = gltfSampleChannel(ch.times, ch.vals, ch.interp, false, t);
+              if (!v) return [0, 0, 0];
+              return [-v[0] - rec[0], -v[1] - rec[1], v[2] - rec[2]]; // 对齐 ModelTranslateListener.initialValue/update
+            } };
+          } else if (ch.path === 'scale') {
+            entry.s = { sample: function (t) {
+              var v = gltfSampleChannel(ch.times, ch.vals, ch.interp, false, t);
+              return v ? [v[0], v[1], v[2]] : [1, 1, 1];
+            } };
+          }
+        })(chans[cj]);
+      }
+      var hasBone = false;
+      for (var bnk in bones) { var be = bones[bnk]; if (be.r || be.p || be.s) { hasBone = true; break; } }
+      if (hasBone) out[name] = { len: len, loop: false, bones: bones };
+    }
+    return out;
+  }
+  function finiteNum(v) { return typeof v === 'number' && isFinite(v); }
+
   var ANIM_FPS = { shoot: 60, shoot_last: 60, inspect: 15, inspect_empty: 15 };
   function bakeAnim(anims, wanted, boneSet) {
     var res = {};
@@ -497,7 +704,7 @@
 
   var HIDE_BONES = { stock_pos:1, muzzle_pos:1, scope_pos:1, shell:1, muzzle_flash:1, mount:1, mag_extended_1:1, mag_extended_2:1, mag_extended_3:1, additional_magazine:1, lefthand_pos:1, righthand_pos:1, handguard_tactical:1 };
   var AMMO_BONES = { bullet_in_mag:1, bullet_in_barrel:1, bullet_in_bolt:1, bullet_chain:1, bullet:1, '762x2':1, '762x3':1, '762x4':1 };
-  function bakeGunAsset(modelName, geoObj, animJson, disp, texW, texH) {
+  function bakeGunAsset(modelName, geoObj, animJson, disp, texW, texH, defaultAnimJson) {
     var m = parseBedrockModel(geoObj), order = [];
     function visit(p) { order.push(p); for (var i = 0; i < p.children.length; i++) visit(p.children[i]); }
     for (var ri = 0; ri < m.roots.length; ri++) visit(m.roots[ri]);
@@ -551,7 +758,18 @@
     for (var mi = 0; mi < mcs.length; mi++) { muzzle = anchor(mcs[mi]); if (muzzle) break; }
     if (!muzzle) muzzle = { bone: 0, p: [0,0,0] };
     var animsRaw = {};
-    if (animJson) { try { animsRaw = loadAnimFile(animJson); } catch (eA) { animsRaw = {}; } }
+    if (animJson) {
+      try { animsRaw = isGltfAnimJson(animJson) ? loadGltfAnimFile(animJson, m) : loadAnimFile(animJson); }
+      catch (eA) { animsRaw = {}; }
+    }
+    // 原版 GunDisplay.checkAnimation：default_animation / use_default_animation(rifle|pistol)
+    // 只补齐主动画文件里不存在的动画原型（providePrototypeIfAbsent）
+    if (defaultAnimJson) {
+      try {
+        var defsRaw = isGltfAnimJson(defaultAnimJson) ? loadGltfAnimFile(defaultAnimJson, m) : loadAnimFile(defaultAnimJson);
+        for (var dk in defsRaw) if (!Object.prototype.hasOwnProperty.call(animsRaw, dk)) animsRaw[dk] = defsRaw[dk];
+      } catch (eDef) {}
+    }
     var wanted = [], anims = {}, boneSet = {};
     for (var ok in animsRaw) if (animWanted(ok)) wanted.push(ok);
     wanted.sort();
@@ -800,6 +1018,41 @@
     if (s.indexOf('tacz/') === 0) s = s.slice(5);
     return s;
   }
+
+  // 原版 GunDisplay.checkAnimation：按 display.animation 的后备规则读取 .animation.json 或 .gltf；
+  // default_animation / use_default_animation 只补齐主动画中缺失的动画名。
+  function loadGunAnimJsonRef(animRef, loadByPath) {
+    var ref = cleanRef(animRef).split('/').pop();
+    if (!ref) return null;
+    try {
+      var j = loadByPath('assets/tacz/animations/' + ref + '.animation.json');
+      if (j) return j;
+    } catch (e1) {}
+    try {
+      var g = loadByPath('assets/tacz/animations/' + ref + '.gltf');
+      if (g) return g;
+    } catch (e2) {}
+    return null;
+  }
+  function resolveGunDefaultAnim(disp, loadByPath, defs) {
+    if (!disp || typeof disp !== 'object') return null;
+    defs = defs && typeof defs === 'object' ? defs : {};
+    var da = cleanRef(disp.default_animation === undefined || disp.default_animation === null ? '' : disp.default_animation).split('/').pop();
+    if (da) {
+      var j = loadGunAnimJsonRef(da, loadByPath);
+      if (j) return j;
+      if (defs[da]) return defs[da];
+      return null;
+    }
+    var t = String(disp.use_default_animation === undefined || disp.use_default_animation === null ? '' : disp.use_default_animation).toLowerCase();
+    if (t === 'rifle' || t === 'pistol') {
+      var key = t + '_default';
+      var j2 = loadGunAnimJsonRef(key, loadByPath);
+      if (j2) return j2;
+      if (defs[key]) return defs[key];
+    }
+    return null;
+  }
   var CRC_TABLE = null;
   function crc32Bytes(u8, start, end) {
     if (!CRC_TABLE) {
@@ -1015,7 +1268,7 @@
             var a = new Uint8Array(sz), o = 0;
             for (var i = 0; i < chunks.length; i++) { a.set(chunks[i], o); o += chunks[i].length; }
             var nm = file.name.split('\\').join('/').replace(/^\.\//, '');
-            if (nm && nm.charAt(nm.length - 1) !== '/' && (/\.(json|jsonc|png|ogg|txt|mf)$/i.test(nm) || nm.indexOf('META-INF/MANIFEST.MF') >= 0)) out[nm] = a;
+            if (nm && nm.charAt(nm.length - 1) !== '/' && (/\.(json|jsonc|png|ogg|txt|mf|gltf|glb|bin|lang|properties)$/i.test(nm) || nm.indexOf('META-INF/MANIFEST.MF') >= 0)) out[nm] = a;
           }
         };
         file.start();
@@ -1356,12 +1609,11 @@
         var texRef = cleanRef(disp.texture || '');
         var texPath = 'assets/tacz/textures/' + texRef + '.png';
         if (!texRef || !has(texPath)) { gunErrors.push(gid + ': 找不到贴图 ' + (texRef || '(空)')); continue; }
-        var animRef = cleanRef(disp.animation || gid).split('/').pop();
-        var animJson = null;
-        var animPath = 'assets/tacz/animations/' + animRef + '.animation.json';
-        if (has(animPath)) { try { animJson = parseJsonc(get(animPath)); } catch (eA) { animJson = null; } }
+        var loadAnimByPath = function (p) { if (!has(p)) return null; try { return parseJsonc(get(p)); } catch (eL) { return null; } };
+        var animJson = loadGunAnimJsonRef(disp.animation || gid, loadAnimByPath);
+        var defaultAnimJson = resolveGunDefaultAnim(disp, loadAnimByPath, null);
         var texU8 = get(texPath), sz = readPngSize(texU8);
-        var baked = bakeGunAsset(model, parseJsonc(get(geoPath)), animJson, disp, sz[0] || 16, sz[1] || 16);
+        var baked = bakeGunAsset(model, parseJsonc(get(geoPath)), animJson, disp, sz[0] || 16, sz[1] || 16, defaultAnimJson);
         entries.push(['assets/guns/' + model + '.json', new Blob([JSON.stringify(baked)], { type: 'application/json' })]);
         entries.push(['assets/guns/tex/' + model + '.png', new Blob([texU8], { type: 'image/png' })]);
         if (models.indexOf(model) < 0) models.push(model);
@@ -1713,8 +1965,8 @@
     // 供拓展包本地转换复用的官方基础参考信息（音效列表 + 配件 tag），避免每次导入拓展包重复解压 60MB+ 的官方 jar
     try {
       var brSnd = [], brTags = {};
-      var sndBasePrefix = baseRoot + 'assets/tacz/tacz_sounds/';
-      var tagBasePrefix = baseRoot + 'data/tacz/tacz_tags/attachments/';
+      var sndBasePrefix = root + 'assets/tacz/tacz_sounds/';
+      var tagBasePrefix = root + 'data/tacz/tacz_tags/attachments/';
       for (var brk in files) {
         if (brk.indexOf(sndBasePrefix) === 0 && /\.ogg$/i.test(brk)) brSnd.push(brk.slice(sndBasePrefix.length, -4));
         else if (brk.indexOf(tagBasePrefix) === 0 && /\.json$/i.test(brk)) {
@@ -1725,7 +1977,17 @@
         }
       }
       brSnd.sort();
-      finalEntries.push(['__base_ref__', new Blob([JSON.stringify({ v: 1, snd: brSnd, tags: brTags })], { type: 'application/json' })]);
+      var brDefs = {};
+      var defNames = ['rifle_default', 'pistol_default'];
+      for (var dni = 0; dni < defNames.length; dni++) {
+        try {
+          var dn = defNames[dni];
+          // 原版默认动画位于 jar 根的 assets/tacz/animations/（不是 custom/tacz_default_gun 下）
+          var dp = baseRoot + 'assets/tacz/animations/' + dn + '.animation.json';
+          if (files[dp]) brDefs[dn] = parseJsonc(files[dp]);
+        } catch (eDef0) {}
+      }
+      finalEntries.push(['__base_ref__', new Blob([JSON.stringify({ v: 1, snd: brSnd, tags: brTags, defs: brDefs })], { type: 'application/json' })]);
     } catch (eBR2) {}
     return { entries: finalEntries, icons: icons, models: models, missingModels: missing, missingGuns: missingGuns, version: version, gunErrors: gunErrors.slice(0, 20) };
   }
@@ -2086,6 +2348,42 @@
     }
     baseRef.snd = Array.isArray(baseRef.snd) ? baseRef.snd : [];
     baseRef.tags = (baseRef.tags && typeof baseRef.tags === 'object') ? baseRef.tags : {};
+    // 兼容旧版官方缓存：__base_ref__ 里没有默认动画时，用已缓存的官方 jar 补提取一次并写回
+    if (!baseRef.defs || typeof baseRef.defs !== 'object' || !Object.keys(baseRef.defs).length) {
+      baseRef.defs = {};
+      if (baseU8 && baseU8.length) {
+        try {
+          var bf2 = addonNormFiles(await addonUnzip(baseU8));
+          var br2 = findOfficialRoot(bf2), baseRoot2 = '';
+          if (br2) {
+            var best2 = 1e9;
+            for (var bk2 in bf2) {
+              var bm2 = /^(.*?)assets\/tacz\/(?!custom\/)/.exec(bk2);
+              if (bm2 && bm2[1].length < best2) { best2 = bm2[1].length; baseRoot2 = bm2[1]; }
+            }
+            var dns2 = ['rifle_default', 'pistol_default'];
+            for (var d2i = 0; d2i < dns2.length; d2i++) {
+              var dp2 = baseRoot2 + 'assets/tacz/animations/' + dns2[d2i] + '.animation.json';
+              if (bf2[dp2]) { try { baseRef.defs[dns2[d2i]] = parseJsonc(bf2[dp2]); } catch (eD2) {} }
+            }
+            // 顺便补齐旧缓存缺失的音效列表/配件 tag
+            if (!baseRef.snd.length) {
+              var sbp2 = br2 + 'assets/tacz/tacz_sounds/';
+              for (var bfk2 in bf2) if (bfk2.indexOf(sbp2) === 0 && /\.ogg$/i.test(bfk2)) baseRef.snd.push(bfk2.slice(sbp2.length, -4));
+              baseRef.snd.sort();
+            }
+            if (!Object.keys(baseRef.tags).length) {
+              var tbp2 = br2 + 'data/tacz/tacz_tags/attachments/';
+              for (var bfk3 in bf2) if (bfk3.indexOf(tbp2) === 0 && /\.json$/i.test(bfk3)) {
+                try { var bta2 = parseJsonc(bf2[bfk3]); if (Array.isArray(bta2)) baseRef.tags[bfk3.slice(tbp2.length, -5)] = bta2; } catch (eBT2) {}
+              }
+            }
+          }
+          bf2 = null;
+          try { await idbWriteProgress([['__base_ref__', new Blob([JSON.stringify(baseRef)], { type: 'application/json' })]], false, null, null); } catch (eBRS2) {}
+        } catch (eDefLazy) {}
+      }
+    }
     setStep1(1);
 
     // 3) 建虚拟 stage：base（默认包 root）+ addon（覆盖；命名空间统一改 tacz）
@@ -2386,10 +2684,9 @@
         var texRef = cleanRef(disp.texture === undefined ? '' : disp.texture);
         var texPath = 'assets/tacz/textures/' + texRef + '.png';
         if (!texRef || !vhas(texPath)) throw new Error('找不到贴图 ' + (texRef || '(空)'));
-        var animRef = cleanRef(disp.animation === undefined ? gid : (disp.animation || gid)).split('/').pop();
-        var animJson = null;
-        var animPath = 'assets/tacz/animations/' + animRef + '.animation.json';
-        if (vhas(animPath)) { try { animJson = vjson(animPath); } catch (eAnim) { animJson = null; } }
+        var loadAnimByPath = function (p) { if (!vhas(p)) return null; try { return vjson(p); } catch (eL) { return null; } };
+        var animJson = loadGunAnimJsonRef(disp.animation === undefined ? gid : (disp.animation || gid), loadAnimByPath);
+        var defaultAnimJson = resolveGunDefaultAnim(disp, loadAnimByPath, baseRef.defs);
         var texU8 = vget(texPath), sz = readPngSize(texU8);
         // 模型重名（与官方或其他枪冲突）自动加命名空间前缀，必须在烘焙前改名
         if (Object.prototype.hasOwnProperty.call(gunMeta, model) || baseModels[model]) {
@@ -2403,7 +2700,7 @@
           }
           model = cand;
         }
-        var baked = bakeGunAsset(model, parseJsonc(decodeTxt(vget(geoPath))), animJson, disp, sz[0] || 16, sz[1] || 16);
+        var baked = bakeGunAsset(model, parseJsonc(decodeTxt(vget(geoPath))), animJson, disp, sz[0] || 16, sz[1] || 16, defaultAnimJson);
         addEntry('assets/guns/' + model + '.json', jsonBlob(baked));
         addEntry('assets/guns/tex/' + model + '.png', pngBlob(texU8));
         // 图标
@@ -2836,9 +3133,9 @@
           texCands.push('assets/tacz/textures/melee/' + fam + '_uv.png');
           texCands.push('assets/tacz/textures/melee/' + wid + '.png');
           var animCands = [];
-          if (arRef) animCands.push('assets/tacz/animations/' + arRef + '.animation.json');
-          animCands.push('assets/tacz/animations/melee/' + fam + '.animation.json');
-          animCands.push('assets/tacz/animations/melee/' + wid + '.animation.json');
+          if (arRef) { animCands.push('assets/tacz/animations/' + arRef + '.animation.json'); animCands.push('assets/tacz/animations/' + arRef + '.gltf'); }
+          animCands.push('assets/tacz/animations/melee/' + fam + '.animation.json'); animCands.push('assets/tacz/animations/melee/' + fam + '.gltf');
+          animCands.push('assets/tacz/animations/melee/' + wid + '.animation.json'); animCands.push('assets/tacz/animations/melee/' + wid + '.gltf');
           var geoPath = null, texPath = null, animPathM = null;
           for (var gci = 0; gci < geoCands.length; gci++) if (vhas(geoCands[gci])) { geoPath = geoCands[gci]; break; }
           for (var tci = 0; tci < texCands.length; tci++) if (vhas(texCands[tci])) { texPath = texCands[tci]; break; }

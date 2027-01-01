@@ -346,7 +346,7 @@
     if (!m.ids) throw new Error('模组 ' + id + ' 没有经过安装（缺少编号）：运行 node tools/install_mod.js');
     const own = k => k === id || k.startsWith(id + '_');
     const chk = (k, what) => {
-      if (typeof k !== 'string' || !/^[a-z0-9_]+$/.test(k) || !own(k)) throw new Error(what + '「' + k + '」的名字要以「' + id + '_」开头，只用小写字母、数字、下划线');
+      if (typeof k !== 'string' || !/^[a-z0-9_.-]+$/.test(k) || !own(k)) throw new Error(what + '「' + k + '」的名字要以「' + id + '_」开头，只用小写字母、数字、下划线、点或连字符');
     };
     // textures: the mod's textures/*.png in the installer's order, tiles from the next whole row of the texture strip
     // (the same in the page and the mesh worker: both run the vanilla assets and the mods in the same order)

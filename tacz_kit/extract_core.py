@@ -1093,9 +1093,12 @@ def convert_addon(pack_path, bundle_dir, mod_dir=None, base_jar=None, progress=N
                                         [A / 'textures/melee' / (wid + '_uv.png'), A / 'textures/melee' / (fam + '_uv.png'),
                                          A / 'textures/melee' / (wid + '.png')] +
                                         [Path(r) / 'assets' / ns / 'textures/melee' / (wid + '_uv.png') for r in roots])
-                    anim_p = _first_file([A / 'animations' / (ar.split(':', 1)[-1] + '.animation.json') if ar else None,
-                                          A / 'animations/melee' / (fam + '.animation.json'),
-                                          A / 'animations/melee' / (wid + '.animation.json')] +
+                    anim_p = _first_file(([A / 'animations' / (ar.split(':', 1)[-1] + '.animation.json'),
+                                            A / 'animations' / (ar.split(':', 1)[-1] + '.gltf')] if ar else []) +
+                                         [A / 'animations/melee' / (fam + '.animation.json'),
+                                          A / 'animations/melee' / (fam + '.gltf'),
+                                          A / 'animations/melee' / (wid + '.animation.json'),
+                                          A / 'animations/melee' / (wid + '.gltf')] +
                                          [Path(r) / 'assets' / ns / 'animations/melee' / (fam + '.animation.json') for r in roots])
                     if not geo_p or not tex_p:
                         _miss = []

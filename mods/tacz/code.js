@@ -1293,6 +1293,87 @@ TinyMC.code('tacz', function (api) {
   }
 
   function animOf(md, name) { return md && md.raw.anims[name]; }
+  // 拓展包自定义状态机常用 shoot_1..N / shoot2_1 / shoot_base_1 等名字，
+  // 原版由 Lua 状态机 runAnimation 触发；这里按原版命名规律挑选主射击动画并轮换。
+  // 没有 shoot 时才回退到变体，原有单 shoot 枪械行为不变。
+  var _SHOOT_CYC = {};
+  function shootVariantRank(k) {
+    if (!/^shoot/i.test(k)) return -1;
+    if (k === 'shoot_last' || k === 'last_shoot') return -1;
+    if (/sway|smoke|cam|shell|eject|randomizer|levitate|whasap|remain/i.test(k)) return -1;
+    if (/^shoot_\d+$/.test(k)) return 100;
+    if (/^shoot2_\d+$/.test(k)) return 90;
+    if (/^shoot_base_\d+$/.test(k)) return 80;
+    if (/^shoot_neutral\d+$/.test(k)) return 75;
+    if (/^shoot_\d+[a-z]$/.test(k)) return 70;
+    return -1;
+  }
+  function shootPrimaryList(md) {
+    if (!md) return [];
+    if (md._shootList) return md._shootList;
+    var anims = (md.raw && md.raw.anims) || {}, list = [];
+    if (anims.shoot) list = ['shoot'];
+    else {
+      var groups = {}, best = -1, i, k;
+      for (k in anims) {
+        var r = shootVariantRank(k);
+        if (r < 0) continue;
+        var base = k.replace(/_\d+[a-z]?$/, '');
+        if (!groups[base]) groups[base] = { rank: r, keys: [] };
+        if (r > groups[base].rank) groups[base].rank = r;
+        groups[base].keys.push(k);
+        if (r > best) best = r;
+      }
+      var chosen = null;
+      for (var gk in groups) {
+        if (groups[gk].rank !== best) continue;
+        if (!chosen || groups[gk].keys.length > chosen.keys.length) chosen = groups[gk];
+      }
+      if (chosen) {
+        list = chosen.keys.slice().sort(function (a, b) {
+          var ma = /(\d+)/.exec(a), mb = /(\d+)/.exec(b);
+          var na = ma ? parseInt(ma[1], 10) : 0, nb = mb ? parseInt(mb[1], 10) : 0;
+          return na !== nb ? na - nb : (a < b ? -1 : a > b ? 1 : 0);
+        });
+      } else {
+        for (k in anims) {
+          if (/^shoot/i.test(k) && k !== 'shoot_last' && k !== 'last_shoot' && !/sway|smoke|cam|shell|remain/i.test(k)) list.push(k);
+        }
+        list.sort();
+      }
+    }
+    md._shootList = list;
+    return list;
+  }
+  function pickShootAnim(md, isLast) {
+    var anims = (md && md.raw && md.raw.anims) || {};
+    if (isLast && anims.shoot_last) return 'shoot_last';
+    if (anims.shoot) return 'shoot';
+    var list = shootPrimaryList(md);
+    if (!list.length) {
+      if (isLast && anims.last_shoot) return 'last_shoot';
+      return 'shoot';
+    }
+    var key = md.name || md.raw && md.raw.tex || 'gun';
+    var idx = _SHOOT_CYC[key] || 0;
+    _SHOOT_CYC[key] = (idx + 1) % list.length;
+    return list[idx % list.length];
+  }
+  function resolveVariantAnim(md, name) {
+    var anims = (md && md.raw && md.raw.anims) || {};
+    if (anims[name]) return name;
+    if (name === 'draw') {
+      if (anims.draw_1) return 'draw_1';
+      if (anims.draw2) return 'draw2';
+    } else if (name === 'put_away') {
+      if (anims.put_away_1) return 'put_away_1';
+    } else if (name === 'static_idle') {
+      if (anims.idle) return 'idle';
+    } else if (name === 'shoot') {
+      return pickShootAnim(md, false);
+    }
+    return name;
+  }
 
   // ---------- 射击 ----------
   function lookVec(yaw, pitch) {
@@ -2206,10 +2287,12 @@ TinyMC.code('tacz', function (api) {
     st.bloom = Math.min(3.2, st.bloom + 0.55);
     st.shots++;
     // 原版 shoot / shoot_last 动画；栓动枪发射后拉栓
+    // 拓展包自定义状态机：无 shoot 时使用 shoot_1..N 等主变体并按发轮换
     var md = mdOf(g.model);
     var isLast = st.ammo[id] <= 0 && md && md.raw.anims.shoot_last;
-    var an = md && md.raw.anims[isLast ? 'shoot_last' : 'shoot'];
-    st.shootAnim = isLast ? 'shoot_last' : 'shoot';
+    var shootName = md ? pickShootAnim(md, isLast) : 'shoot';
+    var an = md && md.raw.anims[shootName];
+    st.shootAnim = shootName;
     st.shootDur = an ? an.len : 0.5; st.shootT = st.shootDur;
     if (g.bolt && st.ammo[id] > 0) {
       // 原版 LivingEntityBolt.bolt()：只在射击冷却结束且开火后坐力动画结束后才进入拉栓；这里延迟到 shoot 动画播完再拉栓
@@ -3822,9 +3905,11 @@ TinyMC.code('tacz', function (api) {
     }
   }
   function sampleAnim(md, name, t, holdEnd, boltCaught) {
-    var base = md.raw.anims.static_idle;
-    var a = md.raw.anims[name] || base;
+    var resolved = resolveVariantAnim(md, name);
+    var base = md.raw.anims.static_idle || md.raw.anims.idle;
+    var a = md.raw.anims[resolved] || base;
     if (!a) return null;
+    if (resolved !== name) name = resolved;
     md.poseMask.fill(0);
     writeAnimLayer(md, base, 0, false, true);
     // 原版状态机把空仓静态姿势 static_bolt_caught 放在独立的 BOLT_CAUGHT_TRACK 上，优先级高于 BASE_TRACK，
@@ -3893,7 +3978,7 @@ TinyMC.code('tacz', function (api) {
       sampleAnim(md, 'bolt', (st.boltDur || st.boltT) - st.boltT + pt, true, caught);
     } else if (st.shootT > 0) {
       var shn = st.shootAnim || 'shoot';
-      if (!md.raw.anims[shn]) shn = 'shoot';
+      if (!md.raw.anims[shn]) shn = pickShootAnim(md, false);
       sampleAnim(md, shn, st.shootDur - st.shootT + pt, true, caught);
     } else if (st.inspectT > 0) {
       var ina = st.inspectAnim || 'inspect';

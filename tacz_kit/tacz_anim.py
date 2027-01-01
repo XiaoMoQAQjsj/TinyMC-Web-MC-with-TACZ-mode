@@ -1,7 +1,7 @@
 """Faithful port of TACZ 1.20.1 Bedrock animation evaluation
 (Animations.writeBedrock* + CustomInterpolator/Linear + MathUtil.splineCurve).
 """
-import json, math, bisect
+import json, math, bisect, re, base64, struct
 
 D2R = math.pi / 180.0
 
@@ -256,3 +256,231 @@ def bake_anim(anims, wanted, fps_map, default_fps=30, bone_names=None):
                 out_bones[bn] = rec
         res[name] = {'len': ln, 'fps': fps, 'nf': nf, 'loop': an['loop'] is True, 'bones': out_bones}
     return res
+
+# ---------------------------------------------------------------------------
+# glTF 动画解析（与原版 TaCZ Animations.createControllerFromGltf 对齐，JS 端同款）
+# ---------------------------------------------------------------------------
+def is_gltf_anim_json(data):
+    return (isinstance(data, dict) and isinstance(data.get('animations'), list)
+            and isinstance(data.get('nodes'), list) and isinstance(data.get('asset'), dict))
+
+
+def _gltf_quat_norm(q):
+    m = math.sqrt(sum(x * x for x in q))
+    return [0.0, 0.0, 0.0, 1.0] if m < 1e-12 else [x / m for x in q]
+
+
+def _gltf_quat_mul(a, b):
+    return [
+        a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+        a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+        a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+    ]
+
+
+def _gltf_quat_inv(q):
+    m2 = sum(x * x for x in q)
+    if m2 < 1e-20:
+        return [0.0, 0.0, 0.0, 1.0]
+    return [-q[0] / m2, -q[1] / m2, -q[2] / m2, q[3] / m2]
+
+
+def _gltf_euler_to_quat(pitch, yaw, roll):
+    cy, sy = math.cos(roll * 0.5), math.sin(roll * 0.5)
+    cp, sp = math.cos(yaw * 0.5), math.sin(yaw * 0.5)
+    cr, sr = math.cos(pitch * 0.5), math.sin(pitch * 0.5)
+    return [cy * cp * sr - sy * sp * cr, sy * cp * sr + cy * sp * cr,
+            sy * cp * cr - cy * sp * sr, cy * cp * cr + sy * sp * sr]
+
+
+def _gltf_quat_to_euler(q):
+    sinr_cosp = 2 * (q[3] * q[0] + q[1] * q[2])
+    cosr_cosp = 1 - 2 * (q[0] * q[0] + q[1] * q[1])
+    x = math.atan2(sinr_cosp, cosr_cosp)
+    sinp = 2 * (q[3] * q[1] - q[2] * q[0])
+    y = (math.copysign(1, sinp) * math.pi / 2) if abs(sinp) >= 1 else math.asin(sinp)
+    siny_cosp = 2 * (q[3] * q[2] + q[1] * q[0])
+    cosy_cosp = 1 - 2 * (q[1] * q[1] + q[2] * q[2])
+    z = math.atan2(siny_cosp, cosy_cosp)
+    return [x, y, z]
+
+
+def _gltf_slerp(a, b, t):
+    dot = sum(a[i] * b[i] for i in range(4))
+    b = list(b)
+    if dot < 0:
+        dot = -dot
+        b = [-x for x in b]
+    if dot > 0.9995:
+        return _gltf_quat_norm([a[i] + (b[i] - a[i]) * t for i in range(4)])
+    th = math.acos(max(-1.0, min(1.0, dot)))
+    sth = math.sin(th)
+    if abs(sth) < 1e-9:
+        return list(a)
+    wa, wb = math.sin((1 - t) * th) / sth, math.sin(t * th) / sth
+    return [a[i] * wa + b[i] * wb for i in range(4)]
+
+
+_COMPONENT = {5126: ('f', 4), 5123: ('H', 2), 5121: ('B', 1), 5125: ('I', 4), 5122: ('h', 2), 5120: ('b', 1)}
+_NCOMP = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT2': 4, 'MAT3': 9, 'MAT4': 16}
+
+
+def _gltf_accessor(gltf, idx, buf_cache):
+    acc = (gltf.get('accessors') or [])[idx]
+    comps = _NCOMP.get(acc.get('type'), 1)
+    cnt = int(acc.get('count') or 0)
+    ctype = acc.get('componentType')
+    fmt, size = _COMPONENT.get(ctype, ('f', 4))
+    bv = (gltf.get('bufferViews') or [])[acc.get('bufferView')]
+    bi = int(bv.get('buffer') or 0)
+    if bi not in buf_cache:
+        uri = str((gltf.get('buffers') or [])[bi].get('uri', ''))
+        if uri.startswith('data:'):
+            raw = base64.b64decode(uri.split(',', 1)[1])
+        else:
+            raw = b''
+        buf_cache[bi] = raw
+    raw = buf_cache[bi]
+    base = int(bv.get('byteOffset') or 0) + int(acc.get('byteOffset') or 0)
+    stride = int(bv.get('byteStride') or (comps * size))
+    norm = acc.get('normalized') is True
+    out = []
+    for i in range(cnt):
+        off = base + i * stride
+        row = []
+        for c in range(comps):
+            v = struct.unpack_from('<' + fmt, raw, off + c * size)[0]
+            if norm:
+                if ctype == 5123: v = v / 65535.0
+                elif ctype == 5121: v = v / 255.0
+                elif ctype == 5122: v = max(v / 32767.0, -1.0)
+                elif ctype == 5120: v = max(v / 127.0, -1.0)
+            row.append(float(v))
+        out.append(row)
+    return out
+
+
+class _GltfChannel:
+    def __init__(self, times, vals, interp, fn):
+        self.times = times
+        self.vals = vals
+        self.interp = interp
+        self.fn = fn
+
+    def _raw(self, i):
+        if len(self.vals) == len(self.times) * 3:  # SPLINE -> 取每帧主值
+            return self.vals[i * 3 + 1]
+        return self.vals[i]
+
+    def _val(self, t):
+        ts = self.times
+        n = len(ts)
+        if not n or not self.vals:
+            return None
+        if t <= ts[0][0]:
+            return self._raw(0)
+        if t >= ts[-1][0]:
+            return self._raw(n - 1)
+        lo, hi = 0, n - 1
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if ts[mid][0] <= t: lo = mid
+            else: hi = mid
+        t0, t1 = ts[lo][0], ts[hi][0]
+        span = t1 - t0
+        al = (t - t0) / span if span > 1e-12 else 1.0
+        v0, v1 = self._raw(lo), self._raw(hi)
+        if v0 is None: v0 = v1
+        if v1 is None: v1 = v0
+        if v0 is None: return None
+        if self.interp == 'STEP' or not al:
+            return v0
+        if self.fn.get('quat'):
+            return _gltf_slerp(_gltf_quat_norm(v0), _gltf_quat_norm(v1), al)
+        return [v0[k] + (v1[k] - v0[k]) * al for k in range(len(v0))]
+
+    def sample(self, t):
+        return self.fn['sample'](self._val(t))
+
+
+def _anim_wanted(name):
+    n = str(name)
+    if n in ('static_idle', 'static_bolt_caught', 'shoot', 'shoot_last', 'draw', 'put_away'):
+        return True
+    return bool(re.match(r'^(reload_|inspect|switch_|static_|shoot_|bolt|melee_|fire_select|idle$|run_|walk_|draw_|put_away_|recoil|pump|lever|charging)', n))
+
+
+def load_gltf_anim_file(gltf, model_bones):
+    """model_bones: {name: {'rot': radians[3], 'pos': pixels[3], 'rawPivot': pixels[3], 'isRoot': bool}}"""
+    out = {}
+    buf_cache = {}
+    nodes = gltf.get('nodes') or []
+    for an in (gltf.get('animations') or []):
+        name = str(an.get('name') or '')
+        if not name or not _anim_wanted(name):
+            continue
+        chans = []
+        max_t = 0.0
+        for ch in (an.get('channels') or []):
+            target = ch.get('target') or {}
+            ni = target.get('node')
+            path = str(target.get('path') or '')
+            if ni is None or path not in ('rotation', 'translation', 'scale'):
+                continue
+            node_name = (nodes[ni] or {}).get('name')
+            if not node_name or node_name not in model_bones:
+                continue
+            sampler = (an.get('samplers') or [])[ch.get('sampler')]
+            if not sampler:
+                continue
+            try:
+                times = _gltf_accessor(gltf, sampler.get('input'), buf_cache)
+                vals = _gltf_accessor(gltf, sampler.get('output'), buf_cache)
+            except Exception:
+                continue
+            if not times or not vals:
+                continue
+            max_t = max(max_t, max(float(t[0]) for t in times))
+            chans.append((node_name, path, times, vals, str(sampler.get('interpolation') or 'LINEAR').upper()))
+        if not chans:
+            continue
+        bones = {}
+        for node_name, path, times, vals, interp in chans:
+            b = model_bones[node_name]
+            entry = bones.setdefault(node_name, {})
+            if path == 'rotation':
+                inv_base = _gltf_quat_inv(_gltf_euler_to_quat(b['rot'][0], b['rot'][1], b['rot'][2]))
+                def make_rot(times=times, vals=vals, interp=interp, inv_base=inv_base):
+                    def sample(v):
+                        if not v: return [0.0, 0.0, 0.0]
+                        e = _gltf_quat_to_euler(_gltf_quat_norm(v))
+                        q_adj = _gltf_euler_to_quat(-e[0], -e[1], e[2])
+                        return _gltf_quat_to_euler(_gltf_quat_mul(inv_base, q_adj))
+                    return _GltfChannel(times, vals, interp, {'quat': True, 'sample': sample})
+                entry['r'] = make_rot()
+            elif path == 'translation':
+                if b['isRoot']:
+                    rec = [b['rawPivot'][0] / 16.0, -b['rawPivot'][1] / 16.0, b['rawPivot'][2] / 16.0]
+                else:
+                    rec = [b['pos'][0] / 16.0, b['pos'][1] / 16.0, b['pos'][2] / 16.0]
+                def make_pos(times=times, vals=vals, interp=interp, rec=rec):
+                    def sample(v):
+                        if not v: return [0.0, 0.0, 0.0]
+                        return [-v[0] - rec[0], -v[1] - rec[1], v[2] - rec[2]]
+                    return _GltfChannel(times, vals, interp, {'quat': False, 'sample': sample})
+                entry['p'] = make_pos()
+            elif path == 'scale':
+                entry['s'] = _GltfChannel(times, vals, interp, {'quat': False, 'sample': lambda v: [v[0], v[1], v[2]] if v else [1.0, 1.0, 1.0]})
+        if any(bool(e) for e in bones.values()):
+            out[name] = {'len': max_t if max_t > 0 else 0.1, 'loop': False, 'bones': bones}
+    return out
+
+
+def merge_default_anims(anims_raw, default_anims):
+    if not default_anims:
+        return anims_raw
+    for k, v in default_anims.items():
+        if k not in anims_raw:
+            anims_raw[k] = v
+    return anims_raw

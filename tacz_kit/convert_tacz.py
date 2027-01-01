@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from tacz_model import Model, m4mul, m4apply
-from tacz_anim import load_anim_file, bake_anim
+from tacz_anim import load_anim_file, bake_anim, is_gltf_anim_json, load_gltf_anim_file, merge_default_anims
 
 DEFAULT_SRC = Path(os.environ.get('TACZ_DEFAULT_GUN', '/home/user/tacz-src/ex/assets/tacz/custom/tacz_default_gun'))
 MOD_DIR = ROOT / 'mods' / 'tacz'
@@ -219,7 +219,7 @@ def fp_from_inv(Minv):
     return [round(float(x), 5) for x in (S @ P)[:3].reshape(-1)]
 
 
-def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, out_tex):
+def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, out_tex, default_anim_path=None):
     """按原版 BedrockGunModel 功能骨骼规则烘焙单把枪 -> 独立 JSON 资源（不内嵌 data.js）。"""
     model_name = safe_id(model_name)
     if not model_name:
@@ -307,12 +307,22 @@ def bake_gun_asset(model_name, geo_path, tex_path, anim_path, disp, out_json, ou
     if muzzle is None:
         muzzle = {'bone': 0, 'p': [0.0, 0.0, 0.0]}
 
+    def _load_any_anim(path):
+        try:
+            j = load_jsonc(path)
+            if is_gltf_anim_json(j):
+                mb = {p['name']: p for p in order}
+                return load_gltf_anim_file(j, mb)
+            return load_anim_file(str(path))
+        except Exception as e:
+            print(f'  [warn] {model_name} 动画读取失败 {path}: {e}', file=sys.stderr)
+            return {}
     anims_raw = {}
     if anim_path and Path(anim_path).exists():
-        try:
-            anims_raw = load_anim_file(str(anim_path))
-        except Exception as e:
-            print(f'  [warn] {model_name} 动画读取失败 {anim_path}: {e}', file=sys.stderr)
+        anims_raw = _load_any_anim(anim_path)
+    # 原版 GunDisplay.checkAnimation：default_animation / use_default_animation 只补缺失的动画原型
+    if default_anim_path and Path(default_anim_path).exists():
+        anims_raw = merge_default_anims(anims_raw, _load_any_anim(default_anim_path))
     wanted = sorted(k for k in anims_raw if anim_wanted(k))
     anims = {}
     if wanted:
@@ -884,21 +894,44 @@ def convert_one_gun(gid, zh, out_assets=None, skip_existing_res=False, verbose=T
     if not geo_path.exists():
         raise ConvertError(f'{gid}: 找不到模型 {geo_path}')
     anim_name = str(disp.get('animation', gid) or gid).replace('tacz:', '').split('/')[-1]
-    anim_path = DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.animation.json')
+    anim_path = None
+    for ap in (DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.animation.json'),
+               DEFAULT_SRC / 'assets/tacz/animations' / (anim_name + '.gltf')):
+        if ap.exists():
+            anim_path = ap; break
     anim_raw = {}
-    if anim_path.exists():
+    if anim_path is not None and anim_path.suffix.lower() != '.gltf':
         try:
             anim_raw = load_jsonc(anim_path)
         except Exception as e:
             print(f'  [warn] {gid}: 动画 JSON 失败 {e}', file=sys.stderr)
+    # 默认动画：default_animation 优先；否则 use_default_animation=rifle/pistol（原版 jar 根 animations/）
+    default_anim_path = None
+    da = str(disp.get('default_animation') or '').strip().replace('tacz:', '').split('/')[-1]
+    ud = str(disp.get('use_default_animation') or '').strip().lower()
+    dnames = [da] if da else ([ud + '_default'] if ud in ('rifle', 'pistol') else [])
+    search_dirs = []
+    try:
+        search_dirs.append(Path(BASE_TACZ) / 'animations')
+    except Exception:
+        pass
+    search_dirs.append(DEFAULT_SRC / 'assets/tacz/animations')
+    for dn in dnames:
+        for sd in search_dirs:
+            for ext in ('.animation.json', '.gltf'):
+                cand = sd / (dn + ext)
+                if cand.exists():
+                    default_anim_path = cand; break
+            if default_anim_path: break
+        if default_anim_path: break
     out_assets = Path(out_assets or ASSETS)
     gun_json = out_assets / 'guns' / (model + '.json')
     gun_tex = out_assets / 'guns' / 'tex' / (model + '.png')
     if skip_existing_res and gun_json.exists() and gun_tex.exists():
         meta_anims = set(load_jsonc(gun_json).get('anims', {}).keys())
     else:
-        out = bake_gun_asset(model, geo_path, tex_path, anim_path if anim_path.exists() else None, disp,
-                             gun_json, gun_tex)
+        out = bake_gun_asset(model, geo_path, tex_path, anim_path, disp,
+                             gun_json, gun_tex, default_anim_path)
         meta_anims = set(out['anims'].keys())
 
     # 图标 / HUD
