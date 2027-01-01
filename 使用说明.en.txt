@@ -1,0 +1,564 @@
+TinyMC LAN Edition (fully local / no internet dependency)
+=====================================
+
+* v53 update: official jar page import now unpacks and parses locally in the browser (works offline); import scripts now include a dependency-install wizard and write 运行日志.log next to the script
+
+* v52 REQUIRED READING: packages no longer bundle TaCZ art assets; you must import the official jar yourself
+=====================================================================
+
+Starting from v52, mods/tacz in the folder only contains code.js / data.js / mod.json / mountmap.json.
+It no longer contains TaCZ original models, textures, animations, sounds, icons, or cover image.
+Before assets are imported, the TACZ settings page only shows an "Import official jar" button; other settings and addon buttons do not appear.
+
+Preparation: download the Minecraft 1.20.1 Forge version of the official TaCZ mod jar from official channels
+  Recommended versions: 1.2.0-hotfix2 (fully tested, all 71 guns present) or 1.2.0
+  Official download page (CurseForge):
+    https://www.curseforge.com/minecraft/mc-mods/timeless-and-classics-zero
+  Modrinth mod platform:
+    https://modrinth.com/mod/timeless-and-classics-zero
+  Older versions (1.1.8-hotfix2 / 1.1.8 / 1.1.6-hotfix) can also be imported, but some guns will be missing; entering a world
+  will show "Missing guns: ... It is recommended to import a newer official TaCZ version (1.2.0-hotfix2 recommended)."
+
+Choose one of two import methods:
+
+Method A: Folder mode (recommended, supports LAN multiplayer)
+  1) Open a terminal in the extracted folder and run:
+       python import_tacz_resources.py
+     (on macOS/Linux it may be python3; enter or drag in the official jar path when prompted)
+     The script converts assets into mods/tacz/assets and mods/tacz/textures and generates meta.json.
+  2) Optional: import addon packs/gun packs (can be run repeatedly to import multiple packs):
+       python import_tacz_pack.py
+     Enter the jar or zip path when prompted; supports guns, attachments, ammo, melee knives and recipes, and updates packs.json.
+  3) Conversion requires Python 3.8+ and Pillow, numpy (if missing, the script will try to pip install them automatically).
+  4) Folder mode keeps LAN multiplayer enabled.
+
+Method B: Page import mode (does not write to the folder; assets are stored in browser cache)
+  1) Start the server normally and open the page (see "1. How to run" below).
+  2) Options/Mod Settings -> TACZ: only the "Import official jar" button is shown.
+  3) Select the official jar, tick "I confirm I legally own this file and will follow the relevant agreements or regulations", then start importing;
+     the official jar is unpacked and parsed locally in the browser (fflate Web Worker, no server involved and no Pillow/numpy needed), then written to browser IndexedDB cache and the page reloads automatically.
+  4) After reload, settings return to normal and an "Import addon pack" button appears at the very bottom; import addon packs the same way.
+  5) Subsequent launches read the cache directly and do not re-convert; in the account menu at the top right of the title screen there is a "Reload resources" button
+     (clears HTTP cache and reloads, without deleting imported cache).
+  6) Page import mode disables LAN multiplayer to keep resources consistent; in the account rename screen below "My name" it shows:
+       "To keep resources identical, page-imported mods do not support LAN multiplayer."
+
+Import validation messages:
+  - Corrupt/malformed jar: "Import failed: the file is not a valid jar/zip archive (corrupted or malformed)"
+  - Not the official TaCZ mod: "Import failed: please import the official TaCZ mod."
+  - Official TaCZ but conversion failed: "Please import a recommended version: 1.2.0-hotfix2 or 1.2.0",
+    with clickable links to the official CurseForge page and Modrinth platform.
+  - Selecting the official jar in "Import addon pack" prompts you to click "Import official jar"; the reverse prompts you to import the official TaCZ mod.
+  - Failed imports do not damage existing cache.
+
+Tested official versions (all can be imported and launched):
+  1.2.0-hotfix2  71 models, 0 missing   (recommended; full page/script flow tested)
+  1.2.0          71 models, 0 missing
+  1.1.8-hotfix2  55 models, 16 missing  (page tested: entering a world reports missing guns and suggests upgrading)
+  1.1.8          55 models, 16 missing
+  1.1.6-hotfix   43 models, 28 missing
+
+Tested addon packs:
+  DeltaForce Melee Pack 0.2.0 (11 melee knives, including Polaris/Annihilate etc.; sounds follow the original pack and do not cross-play)
+  Daffa's Arsenal 4.0.1 (58 guns, 18 attachments, 7 ammo types, 78 recipes)
+  EdsMCJE Gunpack v1 (10 guns)
+  Fallout 0.2.2 (8 guns)
+
+---------------------------------------------------------------------
+
+1. How to run
+1. Keep the whole folder together (index.html, payload.bin, config.js, mods/, Languages/, tinymc-lan-server.py etc. must all be at the same level).
+2. If you have Python (3.8+, usually preinstalled), this is easiest: run in this folder:
+       python tinymc-lan-server.py
+   By default it opens both HTTP and HTTPS: HTTP uses --port (default 8780), HTTPS uses HTTP port + 1 (default 8781).
+   It generates certificates automatically, opens the browser with HTTP, and prints both sets of addresses; closing the window stops it.
+3. The terminal prints several addresses, for example:
+       Local HTTP : http://127.0.0.1:8780/
+       Local HTTPS: https://127.0.0.1:8781/
+       LAN HTTP : http://192.168.1.23:8780/
+       LAN HTTPS: https://192.168.1.23:8781/
+   The host uses the "Local" address; friends on the same LAN use the "LAN" address (type it in the browser; do not open local files with file://).
+   If HTTPS does not work in some environments (or certificate generation fails), HTTP still works and the script does not exit.
+4. Opening HTTPS for the first time warns that the certificate is not trusted (because it was just generated locally); click "Continue to site".
+   To use the phone gyroscope, follow the terminal prompt and open http://<HTTP address>/tinymc-ca.crt to install the root certificate once:
+   - Android: Settings -> Security -> Encryption & credentials -> Install a certificate -> CA certificate
+   - iPhone: Safari download -> Settings -> General -> VPN & Device Management -> Install, then Settings -> General -> About -> Certificate Trust Settings -> enable TinyMC Local CA
+5. To use the old HTTP-only mode (phone gyroscope will not work):
+       python tinymc-lan-server.py --http
+6. Node.js (18+) can also start it, but server.js is still HTTP-only and only suitable for desktop browser debugging; for phone gyroscope use the Python launcher above:
+       node server.js
+
+2. Multiplayer modes (LAN mode only for now)
+A. LAN mode (recommended when playing with more people)
+   Requires this server running on some device first (python tinymc-lan-server.py or node server.js);
+   the room list and refresh live in this mode.
+B. Serverless mode is temporarily disabled (generating connection codes hangs); the switch button is no longer shown in the UI.
+
+3. How to play together
+1. The first time you open it, you are asked to choose a name (stored in the local browser; can be changed later via "Account" at the top right of the title screen).
+2. Host: enter game -> pause menu -> Local Room -> enter/randomize an invite code -> Open Room.
+3. Others: title screen -> Multiplayer -> click "Refresh list"; the host's world appears in the list, click "Join".
+   You can also type the host's invite code in the "Invite code" box and click "Join".
+4. "Local Room..." in the in-game pause menu only shows the list; to join, return to the title screen (avoids corrupting the current world).
+
+4. Player limit
+Default is 8 players per room (including host). To change:
+       node server.js --max 12
+The in-game displayed limit reads the same config (maxPlayers in js/netconfig.js, default 8;
+if you change the server limit and want the displayed value to match, change that value in the payload too, or just keep the default 8).
+
+5. Common options
+       python tinymc-lan-server.py --port 8780     change port
+       python tinymc-lan-server.py --max 8         players per room
+       python tinymc-lan-server.py --limit 64      max rooms at the same time
+       python tinymc-lan-server.py --no-open       do not open browser automatically
+       python tinymc-lan-server.py --http          HTTP only (no HTTPS; phone gyroscope unavailable)
+       python tinymc-lan-server.py --https-port 8781  specify HTTPS port (default HTTP port + 1)
+
+   By default both HTTP (--port, old address format unchanged) and HTTPS (--https-port, default --port + 1) are enabled;
+   HTTP and HTTPS share the same room list and signaling, so players on both can play together. If HTTPS fails, only HTTP stays.
+   Node version takes the same options, just replace the command with node server.js; Node has no HTTPS, so use the Python launcher for phone gyroscope.
+
+6. Firewall / cannot connect
+- Allow ports 8780 and 8781 on the host computer (if HTTPS is also enabled; Windows Firewall will prompt on first run, choose "Allow").
+- When starting on a phone (Termux), the terminal prints two addresses: "Local 127.0.0.1" is only for the phone itself, "LAN 192.168.x.x" is for friends; if only 127.0.0.1 appears, check the phone IP in Settings -> WLAN -> current network, and use the HTTP or HTTPS LAN address printed by the terminal (for HTTPS click "Continue to site" first).
+- Phone hotspot: after friends connect to the hotspot, open the 192.168.x.x address printed by the terminal (usually 192.168.43.1 etc.).
+- Phone and computer must be on the same Wi-Fi / same router; guest networks and AP isolation prevent seeing each other.
+- In Termux, run `termux-wake-lock` first so the system does not kill the background process.
+- If you cannot connect, first check whether the browser can open https://<host IP>:8780/api/health; if JSON appears, the server is fine (click "Continue to site" first).
+- Pure LAN does not need STUN/TURN, so none is configured by default; only cross-subnet/cross-internet needs extra configuration.
+
+7. What changed (compared to the original)
+- Account: no Bilibili login, no follow/like requirements; local identity + custom username.
+- Multiplayer UI: from "cloud public rooms" to "LAN room list"; fetches once on entry + manual refresh.
+- Pause menu "Local Room" screen: added a "LAN rooms..." entry.
+- Multiplayer UI added a mode switch: LAN / (temporarily disabled) serverless (connection code).
+- Local skin: "Import your own skin (PNG)" in the account screen, choose wide or slim arms; in multiplayer the skin image is sent to the other side (at most once every 30 seconds).
+- Player limit: originally hardcoded 4, now a config option, default 8.
+- Server: zero dependencies; a single server.js hosts the page, room-list API and WebRTC signaling.
+- Removed the Bilibili Toy SDK external link from index.html; payload.bin is no longer force-downloaded every time (cache/304 supported).
+
+8. Known limitations
+- WebRTC direct connections depend on the browser; extremely bad networks may fail (same LAN usually works).
+- The server only does signaling; world data runs on the host device, so if the host lags everyone lags.
+- Browser must support WebGL and DecompressionStream (recent Chrome/Edge/Firefox all support them).
+
+
+Note: skin/decoration screens are fully unlocked; saving skins no longer goes online; serverless (connection code) mode hangs in testing and has been commented out for now, leaving only LAN mode.
+
+5. Skins and decorations
+- The skin and decoration screens also have an "Import your own skin (PNG)..." button; after importing choose wide arms (4px) or slim arms (3px); previously imported skins are listed on the skin page.
+- Capes, hats, pets, prefixes and other decorations are all unlocked locally; saving skins only writes locally and no longer goes online.
+- Preset skin data packs are missing from the original source package, so only the default Steve is kept locally; AI companion chat, check-in, cloud saves, shareholder list and other features requiring a backend server are not shown and do not error locally.
+
+If IP detection fails (only 127.0.0.1 shown): python tinymc-lan-server.py --ip YOUR_LAN_IP
+
+Patch 11 (Multiplayer: sync only "modified cells", terrain is computed on each side)
+------------------------------------------------
+* When guests enter a world or change dimension, terrain is generated locally from the host's seed and generator instead of requesting block by block from the host
+  (this is the structural fix for "chunk load count 0, stuck on loading screen").
+* The host records every cell modified by players per chunk in the save (worldMeta.dims[dimension].edits);
+  persists across save, quit and re-entry.
+* A guest only requests edits for "the chunks currently loaded" from the host; others are fetched when walking over,
+  so even a huge world does not flood a guest on entry.
+* Already fetched edits stay in local cache and are not immediately dropped when a chunk unloads (same idea as vanilla chunk recycling),
+  so walking back uses them directly without re-fetching; cache only clears non-loaded ones when exceeding 1024 chunks.
+* After the host ignites a portal it tells guests to re-check that chunk; guests drop old cache and request again, so the portal syncs.
+
+Patch 12 (Boundary hardening)
+------------------------------------------------
+* Host replies to "edits" requests with at most 256 chunks at once; malformed list (not array/empty/bad dimension name) is ignored, no crash or empty packet.
+* Guests validate edits cell by cell: coordinates must be integers, y in -64..320, block id 0..1023, meta clamped to 0..15;
+  bad data is dropped (never writes bad coordinates to the world), at most 8192 cells recognized per chunk.
+* Guests only iterate "currently loaded" chunks per tick (no longer "all modified chunks in the world"),
+  so editing 5000 blocks does not drop frames; at most 8 chunks applied and 6 requested per tick, the rest continues next tick.
+* "Requesting" requests automatically resend if no reply for 10 seconds; if sending fails the request is rolled back, never stuck forever without retry.
+* Per-chunk edit limit 4096 cells (oldest dropped if exceeded); when total cache exceeds 1024 chunks only non-loaded ones are cleared.
+
+Patch 13 (Edits stored as "cuboids", a whole slab takes one record)
+------------------------------------------------
+* Player-edited cells are no longer stored cell-by-cell in saves and network, but merged into cuboids:
+  [startX, startY, startZ, width, height, depth, block, meta].
+  Digging/filling a whole 16x16x16 chunk ends up as 1 record (previously 4096 records, over a hundred times smaller).
+* Host memory still stores per cell (editing the same cell updates one record, never grows endlessly);
+  only compresses to cuboids when saving, sending to guests, or when guests request.
+* Guests validate boxes before use (width/height/depth 1..16/384, integer coords, id/meta ranges),
+  and apply at most 8000 cells per tick, so a large area is spread over several ticks without lag.
+* Compression happens only one second before saving (flushEdits in collectDimSave), so mid-way crashes do not lose edits.
+* Guests only expand "the chunk being requested" on demand; editing tens of thousands of blocks does not freeze for seconds on world entry.
+* Old saves (per-cell) still load; both formats can be mixed.
+
+Patch 14 (Compression boundaries)
+------------------------------------------------
+* Cuboid merging must not cross chunk boundaries: previously probing +x wrapped x+16 back to the chunk start,
+  treating non-contiguous cells as contiguous and dropping a whole slab (random 500 cells could lose 100+ cells; fixed).
+* Box height cap 384 (-64..319); a 385-cell column is split into two records, losing nothing.
+* Guests validate boxes must lie in their own chunk: cross-chunk, coords in another chunk,
+  width/height/depth 0 or over cap, or out-of-range id are all dropped, never written to another chunk.
+* Single cells are validated too (the chunk derived from world coordinates must equal chunk k).
+* Unmodified chunks are not recompressed; their save format is untouched (still old per-cell records).
+
+Patch 18 (ADS FOV aligned with vanilla)
+------------------------------------------------
+* Compared with TACZ 1.20.1 vanilla display config: AK47 iron_zoom=1.33, Desert Eagle iron_zoom=1.2, both zoom_model_fov=45.
+* When aiming, besides rendering the gun model at zoom_model_fov=45, the world FOV also scales by vanilla magnificationToFov(iron_zoom, fov) (AK 1.33x, Deagle 1.2x),
+  so the gun/scene relative scale matches vanilla; AK ADS no longer looks too close; Deagle iron-sight FOV corrected from 50 to vanilla 45.
+* Releasing ADS / exiting scope, switching guns, going empty-handed, opening menus immediately restores world FOV; works for custom FOV 30~110 using the same formula.
+
+Patch 17 (Mod settings + custom TACZ buttons + ADS)
+------------------------------------------------
+* Pause menu -> Options -> new "Mod Settings..." entry (options grid shifts up automatically; 11 entries do not overlap bottom buttons).
+* Mod Settings lists all integrated mod categories, including built-in TACZ Guns (Experimental); other mods can call
+  TinyMC's api.modSettings({ title, brief, lines, buttons }) to appear here,
+  and api.touchButtons({ id, name, buttonLabel, buttons:[{id,label,shape,base(W,H)}] }) to integrate their own buttons
+  into the vanilla TouchLayoutScreen (drag to reposition, -/+ to adjust 50%~400% size, reset / save / discard & back),
+  layout and scale stored in settings modTouchLayout / modTouchScale, persisted with saves/settings.
+* Mod Settings -> TACZ Guns (Experimental) added "Custom TACZ buttons", editable fire, reload, inspect, fire mode, gunsmith, ADS
+  six buttons; saving takes effect immediately in touch mode, discarding rolls back, reset only clears TACZ's own layout.
+* On PC (non-touch mode) all TACZ virtual buttons are hidden and do not intercept clicks; PC controls: left click fires (hold for full-auto), right click hold aims;
+  guns no longer mine blocks or punch mobs. Touch mode keeps six virtual buttons, ADS button is click-toggle (aim/unaim).
+* ADS uses vanilla iron_view bone view (same fp_matrix calc as idle_view) aligned to screen center; AK/Deagle ADS FOV transitions to 45/50 respectively,
+  ADS transition smooth 0.16s per frame; reloading, drawing, switching mode cancels ADS automatically, switching weapons resets ADS; can still fire and show muzzle flash while aiming.
+* Boundary self-tests: bad settings (modTouchLayout not object, NaN/±1e12 offsets, illegal scale) reset/clamped to 0.5~4,
+  any W/H (0/negative/NaN/1x1/16x9/8192x4096) gives finite button rects within screen; 25 simulated mod settings lists scroll properly;
+  exceptions in settings button label/onClick are caught and do not break the UI; 360x240 small window opens options/mod settings/layout editor normally.
+
+Patch 16 (TACZ first-person rendering fix)
+------------------------------------------------
+* Re-determined first-person root matrix from vanilla TACZ FirstPersonRenderGunEvent (inverse of views/idle_view + model_fov=60),
+  fixing gun/hand position and holding direction.
+* Fixed backface culling direction in software rasterizer under left-handed system (inner/outer surfaces were inverted before, making guns look broken and textures messy);
+  and uses vanilla UV texture colors directly, no extra normal shading not in vanilla, no smooth upscaling of AK textures.
+* Left/right hands use TinyMC's built-in 64x64 Steve skin, rendered with vanilla PlayerModel arm + second-layer sleeve geometry,
+  attached to TACZ lefthand_pos / righthand_pos bones; hands no longer look like oversized cyan sleeves.
+* Gun, hands, muzzle particles are now drawn below vanilla hotbar/chat/crosshair (destination-over), no longer covering inventory and chat;
+  gun/hands and muzzle particles are composited to the same offscreen layer then placed under HUD as a whole; flash/smoke still overlays gun in vanilla order;
+  mod ammo text and touch buttons remain on top.
+* Kept canvas pixel supersampling (up to 3x, adaptive 3x/2x/1x by time cost).
+
+Patch 15 (config.js: experimental cross-dimension multiplayer, off by default)
+------------------------------------------------
+* New config.js; edit, save, refresh page to apply, no repacking needed.
+* experimentalCrossDim default false:
+  - Multiplayer works normally (blocks, players, mobs sync), but while players are in the room, anyone entering a Nether/End portal
+    is blocked with "Cannot go for now: experimental cross-dimension multiplayer is not enabled for this room".
+  - Singleplayer unaffected; can enter Nether/End as usual.
+  - If the host goes to the Nether alone first and guests join later, guests can follow normally (this is not a dimension switch).
+* Only when set to true can guests follow the host into Nether/End (experimental; may occasionally stick on loading screen).
+* If config.js is deleted or unset, treated as "off"; never treats an unenabled feature as enabled.
+* When the host enters a portal while guests are in the room, the host is blocked too (otherwise guests cannot follow and dimensions desync).
+* Re-entering the game / hot reload does not wrap portals repeatedly (wrapped once).
+
+------------------------------------------------------------
+Mods (removable): mods folder
+------------------------------------------------------------
+The "mods" folder sits in the same directory as tinymc-lan-server.py; the server automatically reads mods in it at startup and enables them in game;
+to remove a mod, delete or rename the mods folder and the game still runs.
+
+A mod is a subfolder containing:
+  mod.json     declares this folder is a mod: id, name, version, entry scripts (data / code)
+  data.js      data section: items, blocks, texture names
+  code.js      behavior section: shooting, reloading, inspecting, gunsmith UI, touch buttons
+  textures/    16x16 item textures (ak47.png, deagle.png)
+  assets/      other runtime images (view/ak47.png, view/deagle.png)
+
+Bundled experimental mod mods/tacz:
+  * Two guns: AK-47, Desert Eagle (under TACZ category in inventory)
+  * First-person view is true 3D: directly from TACZ 1.20.1 vanilla high-poly models (geo_models/gun/ak47_geo, deagle_geo + vanilla UV textures), AK-47 1766 faces / 94 bones, Desert Eagle 1752 faces / 75 bones; baked with vanilla Bedrock rendering logic (bone matrices, per-face UV, default attachment visibility), software-rasterized in the mod (near-plane clipping, backface culling, perspective-correct UV, shading) onto HUD canvas; model view FOV uses vanilla model_fov=60
+  * Animations directly from vanilla animations/ak47.animation.json, deagle.animation.json: idle (static_idle), shoot recoil (shoot, including AK bolt / Deagle slide), reload (reload_tactical / reload_empty, including magazine and bolt action), draw, inspect, fire mode switch (switch_auto / switch_semi), sampled per frame with vanilla keyframe interpolation (linear + Catmull-Rom spline, pre/post, 1/16 units, -Y flip)
+  * Muzzle flash and smoke follow vanilla renew particles: flash_strip.png frames 4..17 random, lifetime 0.02s, random ±60° rotation, size = display.muzzle_flash.scale x 0.45; smoke smoke_strip.png 6-frame flipbook, count/size/initial speed from display.muzzle_flash (AK 0.75/1.65/1.7/16, Deagle 0.7/1.35/1.35/20), lifetime 0.12~0.25s, drag 1.5, vanilla gray gradient
+  * First-person gun pose follows vanilla FirstPersonRenderGunEvent: positioned with inverse of views/idle_view in geo + model_fov=60; hands are vanilla PlayerModel arms (with second-layer sleeves), attached to lefthand_pos / righthand_pos bones (follows vanilla animations, e.g. left hand grabs magazine during reload), textures use TinyMC's built-in 64x64 Steve skin colors directly, no extra normal shading
+  * Guns/arms/particles rendered with "Mod Settings -> TACZ Guns (Experimental) -> Gun render resolution" supersampling (default 100% follows actual screen pixels, adjustable 15%~100% slider, fixed and never auto-changes); textures sampled nearest-neighbor in vanilla pixel colors (AK 256x256, Deagle 512x512), no blur; guns/hands/particles drawn below hotbar, chat and crosshair, do not cover HUD
+  * Touch mode shows six extra virtual buttons on HUD when holding: fire, reload, inspect, fire mode, gunsmith, ADS;
+    PC mode hides these virtual buttons automatically (left click fire, right click hold ADS)
+  * ADS: aligns to screen center via vanilla iron_view bone view, AK/Deagle gun model FOV both to 45, world FOV scales with vanilla iron_zoom (AK 1.33x, Deagle 1.2x); touch "ADS" toggles, PC right click holds
+  * Button position and size customizable in "Pause menu -> Options -> Mod Settings -> TACZ Guns (Experimental) -> Custom TACZ buttons"
+  * Gunsmith UI supports vanilla 6 slots (muzzle / scope / grip / magazine / stock / tactical); all 53 AK-47 and 29 Desert Eagle vanilla attachments can be equipped with 3D visuals
+  * Mod features do not work in LAN rooms (singleplayer only)
+
+------------------------------------------------------------
+v24 / Patch 19 (rendering and interaction fixes)
+------------------------------------------------------------
+* First-person arms follow current skin (including real-time refresh of 64x64 skin canvas), and support slim arm model
+* Gun and arms sway while walking with vanilla walk-sway parameters
+* Fixed hand suddenly flying up when firing: animation now sampled in layers (idle base layer + current animation override layer)
+* Completed vanilla gun sounds: AK-47 / Desert Eagle shoot, draw, reload, inspect, empty, fire mode switch, hit
+* Muzzle flash and smoke moved below gun layer (visually behind gun)
+* Third person changed to real 3D gun model + two-handed holding pose, no longer a flat icon; first-person HUD arms hidden in second/third person
+* Removed adaptive render resolution based on frame time; added "Mod Settings -> TACZ Guns (Experimental) -> Gun render resolution":
+  cycles 50% / 75% / 100% / 125% / 150%, default 100% (follows actual screen pixels), fixed and no longer auto-changes
+
+
+------------------------------------------------------------
+v25 / Patch 20 (third-person vanilla pose + resolution slider + audio loading fix)
+------------------------------------------------------------
+* Second/third-person holding animations redone per TACZ 1.20.1 vanilla logic:
+  - Arm pose copied from ThirdPersonManager.DEFAULT (two hands extended forward holding gun, linked to head pitch/yaw)
+  - Gun model matrix copied from GunItemTransforms.apply(THIRD_PERSON_RIGHT_HAND) + vanilla ItemInHandLayer chain, rendered at rest pose and correctly mapped into TinyMC player model space
+  - First-person HUD gun/arms still hidden in second/third person
+* "Mod Settings -> TACZ Guns (Experimental) -> Gun render resolution" changed to slider:
+  - Range 15% ~ 100%, step 1%, default 100% (follows actual screen pixels)
+  - Supports mouse drag and touch tap/drag; saved with world saves; empty/illegal values fall back to 100%
+* Audio loading logic redone (fixes "sometimes sound sometimes not", "Deagle sounds like AK"):
+  - All 11 vanilla sounds preloaded and decoded at startup, so first shot/reload has sound
+  - WebAudio playback, concurrency voices limited per sound, decode failures fall back to preloaded audio elements
+  - Switching guns/leaving world stops leftover long tails of previous gun; AK only plays ak_*, Deagle only de_*, no cross-play
+
+
+------------------------------------------------------------
+v26 / Patch 21 (bullet system + gunsmith system + vanilla audio timeline)
+------------------------------------------------------------
+* Bullet system:
+  - New ammo items: 7.62x39 rifle ammo (stack 60), .50 AE pistol ammo (stack 48), crafted with workbench shapeless recipes
+  - Creative mode infinite ammo (HUD shows ∞); survival consumes 1 per shot, deducted from backpack reserve when reload finishes, supports across stacks
+  - HUD shows current magazine / survival reserve; firing empty plays empty sound and prompts, auto enters empty reload if reserve available
+  - Empty inspect plays vanilla inspect_empty / inspect_empty_xmag animation; clicking reload without reserve prompts "No spare ammo"
+  - Opening gunsmith UI clears current gun state cache; gun ammo/mode/attachments saved and loaded with item stacks
+* Gunsmith system (vanilla TACZ 1.20.1 refit style):
+  - AK-47 / Desert Eagle each 6 slots (scope/muzzle/stock/grip/laser/extended mag), unsupported slots shown disabled
+  - Vanilla attachment names, icons, pages and tooltips; empty slots can install, installed can switch or click x to remove
+  - 16-stat panel (fire mode/magazine/damage/fire rate/range/accuracy/spread/recoil/ADS/run-and-gun/armor penetration/headshot/bullet speed/weight etc.) with live green/red stat bars
+  - Extended mag level 1/2/3: AK 30->34/37/40, Desert Eagle 7->8/10/12; suppressor switches silenced shot sound
+  - Installed attachments and ammo persist with gun stack; illegal/corrupt data sanitized
+  - Known limitation: attachments currently only affect stats, behavior, sounds and icon display, not the gun's 3D appearance
+* Vanilla audio timeline and detailed logging:
+  - Reload/inspect play per cue along TACZ vanilla animation sound_effects timeline (AK 8 / Desert Eagle 7, total 152 cues)
+  - Switching guns/leaving world immediately cancels untriggered cues and stops sound, no cross-play
+  - Mod Settings -> TACZ Guns (Experimental) added "Audio self-check (vanilla timeline)" and "View recent audio log" buttons
+  - Console [TACZ audio] logs each playback file/volume/pitch/time/success or failure reason; debug functions __TACZ_SND_CHECK/__TACZ_SND_LOG
+
+
+------------------------------------------------------------
+v27 / Patch 22 (gunsmith UI fix + all attachment 3D models)
+------------------------------------------------------------
+* Gunsmith UI fixes:
+  - Default AK restores vanilla wooden stock (attachment_adapter sub-bones mistakenly culled during baking shown per attachment visibility)
+  - Stat panel now drawn above 3D gun preview with 0.72 dark backing; preview no longer covers text when stat table expanded
+  - 3D preview bounding box includes visible stock/magazine and installed attachments, auto-scales to fit whole gun
+* All 65 AK-47 / Desert Eagle vanilla attachment 3D visuals covered:
+  - 51 independent-model attachments: baked from TACZ 1.20.1 1.2.0-hotfix2 vanilla geo and UV textures, attached to gun by vanilla slot bones
+    (scope_pos / muzzle_pos / stock_pos / laser_pos); shown in gunsmith preview, first person, second/third person
+  - 6 built-in extended magazines (AK extended_mag_1~3, Deagle light_extended_mag_1~3): linked via vanilla
+    mag_extended_1/2/3 sub-bones, replace default magazine when installed (AK 30->34/37/40, Deagle 7->8/10/12)
+  - 4 AK OEM stocks (oem_stock_light / heavy / tactical / removed): linked via vanilla attachment_adapter
+    sub-bones; installing AR independent stock auto switches to ar_stock_adapter; oem_stock_removed hides stock
+  - 4 ammo mods (ammo_mod_fmj / hp / i / he): vanilla has no separate model, display corresponding extended mag sub-bone appearance per vanilla extended_mag_level
+    (AK/Deagle fmj/hp/i level 3; Deagle he level 1)
+  - Bayonet bayonet_6h3 with show_muzzle:true keeps default muzzle bone; other muzzle attachments auto-hide muzzle_default when installed
+* Assets and stability:
+  - Attachment geometry JSON and texture PNG in mods/tacz/assets/att3d/ (51 json + 51 png, ~3.8 MB), loaded on demand
+  - Preload geometry/textures immediately when installing; third person rebuilds mesh automatically after attachments load
+  - On external asset 404/parse failure safely skip that attachment, not affecting gun model and other attachments
+
+
+------------------------------------------------------------
+v28 / Patch 23 (8 fixes from testing + AWM / Glock 18 + laser + gunsmith preview fix)
+------------------------------------------------------------
+* Tested bug fixes:
+  - Creative ammo: reserve infinite, but magazine empties normally and reload can be experienced (HUD shows [Creative · infinite reserve])
+  - Firing immediately after inspect: cancel untriggered inspect sound cues first, then play shot sound
+  - Mob hit: bullets hit mobs (including zombies etc.) via damageAt again
+  - Scope mounting: fixed floating scope position on AK etc. (scope_pos mount bake alignment)
+  - Empty state: Deagle / new guns stay bolt-caught (static_bolt_caught) when empty and no reserve; still empty after empty inspect
+  - Sight ADS: with scope installed ADS enters vanilla scope view (AWM 8x etc.) / red dot reticle aligned
+  - Slot icons: all switched to vanilla HD icons (LANCZOS 4x upscale)
+  - Third-person holding: two hands hold gun; when head turns 0.55rad gun still points forward (no reverse offset)
+* New guns (fully adapted: audio / ammo / gunsmith / ADS / inspect / empty / reload / third person / muzzle particles / laser):
+  - AWM (tacz_awm, ammo tacz_ammo_338, 5-round .338 sniper, bolt-action, 39 vanilla usable attachments)
+  - Glock 18 (tacz_glock18, ammo tacz_ammo_9mm, 20-round 9mm, full-auto, 18 vanilla usable attachments)
+    * Glock 18 model/animation/sounds from third-party gun pack steven_misc (author LESHUAN_20, CC BY-NC-ND 4.0)
+  - All 57 attachments for the two new guns verified one by one: icons, 3D models and textures, stats linkage, suppressor/extended mag/ammo types/scope ADS
+* Laser sight:
+  - Installing laser_compact / laser_nightstick emits green laser beam from laser_pos along muzzle direction (first-person gradient + glow, gunsmith preview and third person synced)
+* Gunsmith preview:
+  - Fixed Deagle preview thin-strip UV texture holes/translucency/broken look: texture mip chain + 2x supersampling + larger preview scale
+* Audio:
+  - Mod uses dedicated WebAudio engine instead of base MOD_SND's 133 HTMLAudio pool (avoid filling same-origin 6-connection limit causing all fetches to hang)
+  - Concurrent 4 sequential preload of 133 audio files, play after all decoded; switching guns only stops current voices/cancels timeline, no blocking
+  - Four guns total 212 cues; audio self-check loaded 133 / failed 0 / unmatched []
+* Performance and mobile:
+  - Incremental rasterizer scanlines, dirty-rect framebuffer clearing, attachment mesh cache; fully equipped ~3.7ms/frame (SwiftShader)
+  - Fixed touch button coordinate conversion (ui.w/ui.h), six buttons (fire/reload/inspect/fire mode/gunsmith/ADS) clickable on touch, auto hidden on PC
+  - Gun render resolution slider 15%~100% fixed, no auto drift (default 100%)
+
+------------------------------------------------------------
+v29 / Patch 24 (item-by-item fixes against vanilla TACZ: ADS / laser / empty / inspect audio / AWM bolt / reload old magazine)
+------------------------------------------------------------
+* Sights and ADS (based on TACZ 1.20.1 vanilla data and curves):
+  - Laser beam start changed to attachment geo laser_beam bone per vanilla BeamRenderer: laser_compact / laser_nightstick
+    emit from correct position in first person and gunsmith preview, beam thinner, occluded by gun and suppressor, no longer penetrates model
+  - Rebuilt 73 vanilla sight parameters (scope_aim / attachment metadata / scope_lens); integrated vanilla Easing and
+    SecondOrderDynamics (AIM / ZOOM / MFOV damping curves), ADS time per gun stats.ads (AK .22 / Deagle .2 / AWM .33 / G18 .17)
+  - ADS move speed corrected per vanilla LivingEntitySpeedModifier and sprint disabled; vanilla crosshair hidden while aiming
+  - AWM sniper scope: restored vanilla 4.5x zoomed view, zoom/move slowdown, thick black scope frame; lens erased per vanilla template, reticle follows projection point
+  - Red dot/holographic: lens transparent showing scene, red dot in transparent window, projected per vanilla division anchor and sways with walking/breathing/gun movement
+* Inventory icons:
+  - AWM and Glock 18 HUD/hotbar icons changed to 16x16 RGBA vanilla HD icons, no longer blank
+* Empty and inspect:
+  - Deagle empty state fix: static_bolt_caught uses vanilla-named bone, resolves animation by bone name; stays bolt-caught at 0/7 with no reserve,
+    remains bolt-caught after empty inspect (no longer jumps back to loaded model)
+  - Firing during inspect: inspect timeline has tag and token, firing/switching gun immediately stops playing inspect voice and untriggered cues
+  - First person integrated vanilla camera bone quaternion animation (CameraRotateListener)
+* AWM bolt timing:
+  - After firing, fully plays recoil/shoot animation (shoot / shoot_last) first, then boltPending enters bolt animation and bolt sound,
+    no longer bolts instantly on firing; switching gun/reloading/empty correctly clears pending bolt state
+* Reload old magazine:
+  - Per vanilla BedrockGunModel.renderAdditionalMagazine, clone magazine subtree (standard/extended mag and bullets inside)
+    to additional_magazine bone, so the removed old magazine is visible during reload; uses local pose chain to avoid mag_and_bullet
+    scale=0 causing singular matrix. AWM uses vanilla magzine subtree's own animation; Deagle / AK / G18 / AWM all tested
+* Other:
+  - Verified vanilla G18 fire_mode is ["auto","semi"]; full-auto is vanilla behavior, kept unchanged
+
+
+v30 / Patch 25 (vanilla source fixes: tactical reload old mag / red dot holo reticle / inspect animation / first hold skin / laser / ADS same frame)
+* Tactical reload old magazine: mulAffineInto fixed alias corruption when input/output share cache; Deagle/Glock tactical reload old magazine attached via vanilla local pose chain, no offset clipping; Deagle/AK extended mag tactical reload and Deagle extended inspect scale channels fixed per vanilla, extracted old mag displays normally.
+* Red dot/holographic reticle: now drawn per vanilla BedrockAttachmentModel.renderSight template-buffer flow (ocular writes stencil, division draws its texture inside lens mask), no longer self-drawn red circle; lens transparent, reticle sways with gun/view.
+* Inspect animation: all gun model animations interpolated per partialTick frame, world camera and gun pose use same camera bone quaternion in same frame, removing 20Hz animation stepping and self-jitter.
+* First-person holding skin: entering world holding a gun triggers Skins.texOf preload of account skin, replaces Steve immediately when loaded; clearing skin falls back to Steve.
+* Laser sight: pure green #00FF00, no gradient, 0.008 thin beam, first person and gunsmith preview extend deep (600) along vanilla BeamRenderer direction, keeping gun/arm depth occlusion.
+* ADS: ADS progress and ADS curve updated in same frame before world render, world FOV no longer one frame late; ADS hides vanilla crosshair, AWM scope keeps frame/zoom/slowdown; no player FPS cap, only efficient rasterizer/dirty rect/mesh cache.
+
+v31 / Patch 26 (laser emission point fixed per vanilla source + AWM/G18 inventory icons)
+* Laser sight: strictly follows vanilla BeamRenderer laser_beam path and BedrockModel.convertPivot / AttachmentRender.translate(0,-1.5,0) coordinate conversion, local emission offset corrected to (0,-pivotY/16,pivotZ/16): laser_nightstick (0,-0.11328125,0), laser_compact (0,-0.049805,-0.0625). First person, gunsmith preview and third-person beam all emit from laser aperture, no longer above muzzle or mount top; length, pure green, 0.008 width and depth occlusion kept vanilla.
+* Inventory icons: AWM / Glock 18 use same vanilla slot icon flow as AK-47 / Deagle: read textures/gun/slot/ai_awp.png, g18c.png, Lanczos resize to 16x16 RGBA; replaces previously blurry gray icons mistakenly made from hud grayscale silhouettes, all four guns consistent in hotbar/creative inventory.
+
+
+v37 / Patch 32 (in-scope PiP zoom + vanilla ScopeLens shader compatibility + mod settings toggle)
+* In-scope zoom: with scoped sight aiming, only magnifies second view inside lens circle, outside lens stays normal 1x view; inside lens keeps vanilla scope body/reticle (straight crosslines and marks), applies distortion, dispersion, edge, vignette, lens tint and night vision/thermal mapping per vanilla ScopeLens parameters.
+* Shader compatibility: with built-in shaders on, the second in-scope view goes through same ShaderPack post-processing then composites into lens, does not pollute main view TAA history; no CPU/2D readback, pure WebGL.
+* Supported sights: all 24 scoped sights with scope frame/lens geometry (including UH-1, APM4S, 98k etc. default-parameter scopes) enable PiP; red dot/pocket sights keep vanilla full-screen FOV zoom.
+* Toggle: Pause menu -> Options -> Mod Settings -> TACZ Guns (Experimental) -> "In-scope zoom: On/Off" (default on, old config compatible); turning off immediately falls back to full-screen FOV zoom.
+
+v38 / Patch 33 (gun world lighting + in-scope zoom clipped to original scope display frame)
+* Shader compatibility: lighting now truly affects the gun—gun body/attachments/arms faces change brightness/warmth with sun or moon direction, sky/block light, day/night, torches, rain and dimension (no shadow/projection occlusion); with shaders off uses vanilla entity lighting same formula, with built-in shaders on uses ShaderPack fxShade same formula; gunsmith table preview unchanged, unaffected by day/night.
+* In-scope zoom clipping: zoomed image strictly clipped inside original scope display frame/lens aperture, no longer spills outside scope frame; automatically falls back if mask missing/abnormal, never overflows.
+* Mod Settings "In-scope zoom: On/Off" toggle unchanged.
+
+
+v39 / Patch 34 (shader fallback, workbench appearance, survival gunsmith & recipes, shotgun shell-by-shell loading, creative categories, attachment mount mapping, ammo HUD customization)
+* Gun lighting: fixed light direction determination per face, no longer reversed when facing away/toward sun or changing pitch; turning off shaders in settings immediately exits shader adaptation, falls back to vanilla entity lighting, no leftover shader brightness.
+* Three workbenches: gun workbench, attachment workbench, ammo workbench rebuilt face by face per vanilla geometry + UV textures, keeping wooden table/tool wall, attachment table, ammo table appearance and proportions.
+* Survival gunsmith: holding a gun can directly open gunsmith UI (vanilla Z key); installing/switching attachments requires actually having and consuming that attachment in backpack, removed attachment returns to backpack (refuse removal if backpack full); virtual OEM default parts consume no item; with rail adapter installed only sights supported by adapter can be installed. Vanilla workbench interaction kept, recipes completed to 209 (71 guns including Glock 18 + 3 workbenches + 104 attachments + 6 adapters + 25 ammo types).
+* Sound review: m320 etc. inspect with no sound reviewed and works; inspect timeline aligned with animation length.
+* In-scope zoom: default follows current screen resolution, resolution level adjustable in mod settings, can also be turned off.
+* Shotgun loading: m870, m1014, m1866, m1897, spas_12, kar98, taurus943 changed to shell-by-shell loading animation + sound; M1014 double-shell loading only loads 1 when reserve has 1 left and deducts correctly, no early finish or leftover ammo stuck in backpack; switching guns can interrupt and only settles already inserted shells.
+* Creative inventory: mod name uses vanilla "永恒枪械工坊：Zero", items use vanilla names without extra parenthesized translations; added 11 category pages: pistols, SMGs, rifles, marksman rifles, sniper rifles, shotguns, machine guns, launchers, attachments, ammo, workbenches.
+* Attachment misalignment: unified handling per vanilla attachment_adapter sub-mesh, stock_default dynamic hiding, default OEM parts, 6 rail adapter meshes and mount offsets, gunsmith adapter switching; generates per-gun mount mapping mountmap.json.
+* Ammo HUD customization: Pause menu -> Options -> Mod Settings -> TACZ Guns (Experimental) -> "Custom TACZ buttons/ammo display", adds "Ammo display" box, draggable, -/+ scale (50%~400%), per-button opacity (can reach 0), separate "Hide and disable"; config saved per world and compatible with old button configs.
+
+
+v40 / Patch 35 (three workbenches rebuilt from vanilla geometry + per-scope sensitivity)
+* Three workbenches: gun workbench, attachment workbench, ammo workbench no longer approximate with axis-aligned bounding boxes, but fully render vanilla TACZ Bedrock model geometry (including all angled tools, robotic arms, bench drill, loader, transparent covers etc.), keeping vanilla 128x128 texture atlas per-tile UV and emissive top light; tested appearance matches vanilla, no longer palette color blocks.
+* Per-scope sensitivity: moving view while aiming high-power scopes no longer absurdly fast—by default automatically reduces sensitivity as FOV shrinks per vanilla TACZ formula (MDV133, distance coefficient 1.33) (8x scope about 15% of hip-fire). Pause menu -> Options -> Mod Settings -> TACZ Guns (Experimental) -> "Set scope sensitivity" opens subpage, separately adjust: iron sights, red dot/holo, 2x, 3x, 4x, 6x, 8x, 10x; each 0%~200%, 100% vanilla default, independent; zoom between two steps linearly blends (e.g. 4.25x uses value between 4x and 6x), red dot/holo reflex sights share one item; bottom of page can reset all to 100%. Applies immediately and auto-saves, old config compatible, works for PC mouse and touch view drag.
+* Reference patch: per-scope sliders and zoom interpolation design referenced CurseForge popular patch [TaCZ] Sharpsharp Gunplay Overhaul (MIT License, gunlight_bridge-1.5.0) decompiled source; actual zoom slowdown formula directly ported from vanilla TACZ MouseHandlerMixin / MathUtil.zoomSensitivityRatio, ensuring multiplication with TinyMC's existing base sensitivity instead of a separate absolute scale.
+
+v41 / Patch 36 (survival recipes & workbench verification + survival full-flow automated tests)
+* Real purpose of vanilla three workbenches: all three blocks open the same "Workbench" UI, only filtering recipes by their own tab; all are crafting tables, not gunsmith tables. Gun workbench (TaCZ Gun Workbench) crafts 9 categories of guns: pistols, sniper rifles, marksman rifles, rifles, shotguns, SMGs, heavy weapons, machine guns, misc (71 guns in this port); attachment workbench (TaCZ Attachment Workbench) crafts scopes, muzzle devices, stocks, grips, extended mags, laser pointers, plus 6 rail adapters added by this port (total 110 craftable attachments/adapters); ammo assembly table (TaCZ Ammo Assembly Table) crafts ammo: overview + personal defense ammo, intermediate/full-power rifle ammo, large-caliber special ammo, explosives & projectiles, shotgun ammo (25 ammo types). Crafting deducts exact materials from player backpack per vanilla material list (some guns need 200 iron ingots, 50 gold ingots etc., max 350 items for one recipe), product goes directly to player, creative mode does not deduct.
+* Workbench blocks themselves: per vanilla crafted in normal 3x3 crafting table—gun workbench = 3 oak logs + 4 iron ingots + 1 iron block; attachment workbench = 4 glass + 1 redstone torch + 2 iron ingots + 1 chest; ammo assembly table = 2 copper ingots + 1 iron ingot + 1 chest. Previously recipe result IDs were wrong so normal crafting table could not craft workbenches; now fixed and tested.
+* Survival holding gun gunsmith: vanilla RefitKey (Z key) has no creative restriction; in survival holding a gun can directly press gunsmith key to open gunsmith UI without workbench, no need to have attachments in backpack first; only actual "install/switch" requires and consumes corresponding attachment in backpack, removed attachment returns to backpack (full backpack refuses and prompts). Kept per vanilla.
+* Recipe fixes: workbench 206 recipes (71 guns + 110 attachments/adapters + 25 ammo) changed to vanilla materials exact ingredients, no longer approximated/compressed by 9-grid crafting; fixed Glock 18 fallback recipe causing load failure; completed gun categories for AK-47/Desert Eagle/AWM/Glock 18; workbench titles and tabs changed to vanilla Chinese.
+* Adapter fixes: rail adapters now unlock attachments per vanilla allowed_attachments (e.g. Desert Eagle with "pistol mid riser" can install vanilla pistol red dot; without adapter not shown and cannot install; cannot directly remove adapter while sight depending on it is installed).
+* Survival full-flow automated tests: in real survival save craft and place three workbenches with normal 3x3 crafting table, right-click open; verify 1 fewer material does not deduct or output, extra materials only deduct needed and keep remainder; craft 15 guns + 15 attachments/adapters + 15 ammo types item by item per vanilla recipes and verify exact deduction and output count; then verify 15 guns can open gunsmith UI while held, 15 attachments install on compatible guns and take effect, 15 ammo types recognized as reserve by corresponding guns; all 114 assertions passed, 0 page errors. Test logs and workbench screenshots included in package.
+
+
+v42 / Patch 37 (HUD message, P90 built-in red dot, G3 adapter & hand floating, ammo box/ammo storage, RPG-7, creative category & ID conflict fixes)
+* HUD message: TACZ "magazine full" etc. no longer post to chat, instead show in vanilla actionBar (HUD prompt area above hotbar); Mod Settings adds "HUD messages/subtitles: On" toggle, default on; same message overwrites in place, no stacking covering screen.
+* P90 etc. built-in sights: P90 comes with built-in red dot, ADS centered; after removal ADS aligns per remaining iron sight; other guns with native sights adapted too.
+* HK G3: fixed hands floating to sky when aiming/shooting; after rail adapter switch only shows attachments allowed by that adapter, all installable with models, ADS no longer falls back to iron sight; when incompatible sight installed refuses direct adapter switch (same as vanilla), must remove current sight first.
+* Ammo box and ammo storage: added 5 ammo boxes (iron/gold/diamond/creative/all-type creative) and 3 levels of ammo storage blocks (iron/gold/diamond ammo storage, capacity 216/432/864 stacks, max 27 ammo types), with UI, model, texture, creative items and normal crafting table recipes; Gatling reads ammo directly from backpack/ammo box and consumes, interaction key opens ammo storage; support right-click with ammo box to deposit/extract, capacity matches vanilla (iron 144 / gold 288 / diamond 432 rounds, calculated by ammo type original stack size).
+* RPG-7: implemented rocket per vanilla parameters (initial speed 80, lifetime 3s, gravity 0.015, drag 0.005), block collision, direct entity hit 20 damage, collision/delayed explosion (120 damage, radius 3, knockback, block destruction, particles & fragments) and point-blank self-damage. Vanilla source has no "must aim to shoot" restriction; this port can fire both hip-fire and ADS.
+* Creative categories: TACZ 11 categories—pistols, SMGs, rifles, marksman rifles, sniper rifles, shotguns, machine guns, others (RPG-7 / Gatling / M320), attachments, ammo, workbenches. In creative inventory pages: page 4 has 6 (pistols to shotguns), page 5 has 5 (machine guns, others, attachments, ammo, workbenches), use ◀ ▶ at top of creative inventory to see all.
+* ID conflict fix: fixed block IDs colliding with vanilla block/item IDs when mod loads (causing unexplained TACZ workbench recipes, overwriting vanilla tuff etc.); now TACZ blocks assigned to free range 2091–2096, item IDs remain 4256–4490 unchanged, normal crafting table only keeps 9 correct TACZ recipes (3 workbenches + 3 ammo storages + 3 ammo boxes).
+* Variable-zoom scopes (V key / touch "Zoom switch"): implemented all 10 multi-step scopes per vanilla ZoomKey mechanism—ELCAN 4x (4.25x/1.25x), HAMR (3.25x/1.25x), VUDU (6.5x/1.35x), XM157 (4.25x/8.25x), LPVO 1-6 (6.25x/3.25x/1.25x), AMG 10 (7.25x/4.25x/1.25x), REAP-IR (2.5x/4x), STANDARD 8x (4.5x/10x), MK5HD (5x/25x/1.25x), XL50 (6x/10x). While aiming press V (touch "Zoom switch") to cycle steps, action bar shows "Scope zoom: 4.25x (1/2)"; after switching in-scope zoom (PiP), per-scope sensitivity, FOV and reticle sync immediately, each gun/scope current step remembered separately and saved; pressing V while hip-fire/no scope does not misfire, single-step red dot/holo shows "This sight does not support zoom switching". Touch "Zoom switch" button added to custom TACZ button layout, draggable, 0.5–4x scale, per-button opacity (can reach 0) and hide & disable. Because TinyMC natively uses H for "Game guide" and V for "AI companion", TACZ inspect default key changed to I (old configs saving V auto migrate to I), zoom switch default V, both changeable in Key Settings -> TACZ. VUDU low power 1.35x uses vanilla angled secondary view/red dot window, main lens shaded is vanilla appearance.
+* Automated tests: test_v42_zoom.py 190/190; test_v42_key_migration.py 4/4 (old config V→I auto migration); test_v42_fixes.py 19/19; test_rpg7.py 9/9 (ballistics/lifetime/wall explosion/direct hit/abnormal params/survival self-damage); test_v41_survival.py 114/114 (real survival world crafting, workbenches, 15 guns+15 attachments+15 ammo full flow); test_v42_creative_tabs.py all pass (page-by-page 11 categories visible and switchable); all other old regressions (71 guns runtime, scope sensitivity, ADS timing, PiP boundaries, scatter, Glock regression, workbench items, converter boundaries) pass.
+
+
+
+v43 / Patch 38 (creative shotgun category, SPAS-12 iron sight, manual bolt double sound, author rename, MC-style entry)
+* Creative inventory: TACZ 11 categories now paginated 5+5+1 on top row: page 4 (top row left to right) pistols, SMGs, rifles, marksman rifles, sniper rifles; page 5 shotguns, machine guns, others, attachments, ammo; page 6 workbenches. Shotgun category back on top row (first from left), visible on mobile too; top ◀ ▶ page switch.
+* SPAS-12 ADS: fixed iron sight ADS position anomaly (gun body and crosshair heavily rotated/drifting), also covers all guns with non-zero rotation iron_view: SPAS-12, DB Long, M1897, M1911, M320, Gatling, RPG-7; ADS gun body straightened and centered.
+* M870 etc. manual bolt sound: fixed bolt/chamber sound playing twice after firing; M870, Kar98, M1866, M1897 etc. with vanilla bolt animation timeline play sound once per timeline; SPAS-12 etc. without bolt timeline keep single-sound fallback.
+* User notice: author in game start screen user agreement/notice changed to "陌尘ya", AGPL-related terms synced.
+* Start screen: entry index.html changed to Minecraft vanilla red loading screen (vanilla red #e3283b solid background, vanilla pixel font TinyMC, white outlined progress bar, only shows "Loading resources, please wait", no download size/tips/stage text). When portrait detected shows "Portrait detected, landscape recommended", below "Continue" button enters directly and continues loading.
+
+v44 / Patch 39 (entry loading page revision: vanilla layout red background white text, white elements, direct enter)
+* Entry index.html reverted to vanilla loading page layout, background changed to solid red (#e3283b); text, buttons, progress percentage, phone icon etc. originally blue/cyan/gold all unified to white, removed logo text glow and gradient shadow, kept vanilla font, TinyMC title, desktop two-column layout and bottom description.
+* Opening tip changed to "Tip: game resources need to be downloaded at first", no longer shows "50 MB" etc. download size; download stage still shows progress percentage and bar normally.
+* Progress bar changed to white thin outline box + white inner block fill (MC style), removed shimmer animation.
+* Mobile portrait prompt kept vanilla rotating phone icon, white lines and "Please rotate your phone: TinyMC is a landscape game"; below added rounded white-outline "Direct enter" button (vanilla font), click to continue into loading/game without rotating phone, auto restores after landscape.
+* Fixed progress callback boundary: values outside 0–100 or illegal are clamped, no negative/over 100% display.
+* This change only modified entry page and inline server script; gun/workbench/scope/survival logic untouched; reran v44 entry tests and key regressions (see v44_自动化测试日志.txt).
+
+v49 (multilingual / language packs / mod selection / built-in mod toggles)
+* Language switch screen is back: globe icon at bottom left of title screen, "Language..." in options both open it; default English, click "简体中文" switches to Chinese immediately, choice permanently saved (in browser like saves), next open stays this language.
+* Language packs go in Languages folder next to index.html: xxx.lang or xxx.properties (one "key=value" per line, key is English original, value is translation), no code changes needed, refresh then appears in language screen, click to apply.
+  - Languages/en_us.lang: built-in English pack (Chinese original = vanilla English mapping, 6242 entries, matches Minecraft Java 1.20.1 en_us item by item)
+  - Languages/zh_cn.lang: Chinese pack (Chinese is original, can leave empty; to change a Chinese line in game, write "English original=new Chinese")
+  - Languages/template.lang / template.properties: template listing all translatable strings, blank after equals, for translators
+  - Languages/languages.json: language list (auto-detected even if absent)
+* Language screen adds "Import language pack...": choose a .lang / .properties file, stored directly in browser cache (IndexedDB), not in resource folder, not carried across devices; appears in language list immediately after import.
+* Built-in mods can be checked/unchecked in "Create New World / Edit World / Mod Management" list: TACZ Guns, Immersive Armor, Lucky Block, Tinkers' Construct, Farmer's Delight, Vein Miner, Night Vision, Dynamic Lights. Unchecked built-in mod does not load on this page (fixed "removed still loaded" issue). TACZ Guns is core mod, row marked "Core mod, loaded with game", cannot be unchecked.
+* TACZ has cover image in mod list (mods/tacz/cover.png, original centered cropped square to 128x128), description "枪械、配件、弹药与工作台（陌尘yaQAQ移植）", English UI shows "Guns, attachments, ammo and workbenches (ported by 陌尘yaQAQ)".
+* Entry loading page auto-switches by browser language: Chinese shows Chinese, other languages show English (loading tip, portrait tip, button, footer all change).
+* Old saves (without mod list record) default to "all built-in mods" on, nothing lost by this change.
+
+v50 (full multilingual / mods loaded on demand / final delivery)
+* Default English, title screen bottom-left globe icon and "Options → Language..." both open language screen; click "简体中文" switch back to Chinese immediately, choice permanently saved, persists after refresh/next open.
+* Languages folder: en_us.lang (full English, ~16,500 entries, item-by-item match with Java en_us), zh_cn.lang, template.lang, template.properties (all English originals listed, blank after equals for translators), languages.json. Supports .lang and .properties, put in same folder, refresh to see and switch in language screen.
+* Language screen "Import language pack..." stores .lang/.properties in browser cache (IndexedDB), not resource folder; not carried across devices, appears in list and switchable immediately after import.
+* All built-in mods can be checked/unchecked in create/edit world, mod management: TACZ Guns, Immersive Armor, Lucky Block, Tinkers' Construct, Farmer's Delight, Vein Miner, Night Vision, Dynamic Lights. Unchecked does not load on this page (fixed "removed still loaded"). TACZ row only has two lines: name + "陌尘yaQAQ移植" (English Ported by 陌尘yaQAQ), no "Core mod, loaded with game" line.
+* Translation coverage: UI, items/blocks/mobs/subtitles, help page, command feedback, multiplayer/room/protocol, TACZ all guns/attachments/ammo/knives/workbenches (vanilla English names by official ID), Tinkers' manual, Farmer's Delight, Immersive Armor, Lucky Block; author name "陌尘yaQAQ / 陌尘ya" kept as original.
+* Entry loading page auto Chinese/English by browser language; in-game default English. Fixed language pack key literal \n parsed as newline causing some Tinkers' manual entries untranslated.
+* Tests: English screen walkthrough (45 regular screens + 39 creative categories) only 2 author name entries left; deep walkthrough (help page 16 pages, ~70 screens, all commands, mod settings) 0 left; language import/switch/refresh persistence tests pass; mod on-demand load on/off tests pass.
+
+v51 (HTTPS launcher / phone gyroscope)
+* Python launcher now defaults to HTTPS: first run generates local CA and server certificate in tinymc-certs/, page, room list, WebSocket signaling (wss://) all use encrypted connections.
+* Added https://<address>/trust certificate install instructions page; https://<address>/tinymc-ca.crt downloads root certificate directly. After installing and trusting on Android / iPhone, address bar no longer shows insecure, gyroscope can authorize normally.
+* Certificate automatically covers local loopback address and currently detected LAN IP; re-signs server cert automatically when Wi-Fi/IP changes. Also auto re-signs 7 days before expiry.
+* Added --http option to keep plain HTTP debugging; phone gyroscope unavailable under HTTP.
+* HTTP only: python tinymc-lan-server.py --http
+* Node server.js is still HTTP, desktop debugging only; use Python launcher for phone gyroscope.
+* Page itself unchanged: gyro.js already adapted to isSecureContext / requestPermission, netconfig.js / p2p.js auto map http→https, ws→wss.
+* v51 compliance cleanup: removed third-party melee knife pack content—Knifes pack from cs2 and [TACZ] DeltaForce Melee Pack models/textures/animations/sounds/items/recipes/creative tabs and translation entries all deleted; creative inventory only keeps TACZ 11 categories, 71 guns, attachments, ammo, workbenches and 206 recipes unchanged.
+
+
+=====================================================================
+v52 update summary: remove distributed assets + import system
+=====================================================================
+- Ready package and source repo delete mods/tacz/assets, mods/tacz/textures, mods/tacz/cover.png;
+  mods/tacz only keeps code.js, data.js, mod.json, mountmap.json.
+- Added root scripts import_tacz_resources.py (official jar) and import_tacz_pack.py (addon pack/gun pack).
+- Added page import: without assets TACZ settings only shows "Import official jar"; after assets restore original settings and add
+  "Import addon pack" at bottom; import dialog includes file picker, legal ownership checkbox, progress and error messages.
+- Fixed animation Molang expressions: supports query.anim_time / math.sin etc. simple Molang keyframe expressions (Molang degrees), Daffa's Arsenal harpa9 and ss1_v5g animations import normally, no more [warn] animation read failure.
+- Fixed melee knife variant import: multi-paint knives reusing same base model (e.g. Knifes pack from cs2 20 knives) resolved via display model / texture / slot_texture references, no longer misreporting 10 paint variants as "missing model/texture" and skipping; gun and knife import both tested.
+- Import dialog adds two progress bars: first "Extracting", then "Importing x/x" batch writing cache with live updates;
+  progress bar, status text and dialog copy switch Chinese/English with game language.
+- Page imported assets stored in browser IndexedDB (tinymc-tacz-cache/files) and localStorage metadata, not written to resource folder.
+- Addon packs support guns, attachments, ammo, melee knives (including 16x16 icons, animations, sounds, recipes, creative categories, pack's own localized names);
+  duplicate names with official/same pack auto prefixed with pack prefix, no longer overwrite official ak47.json / HUD; knife sounds strictly follow original pack effect, original no-sound stays silent.
+- Older official jar missing icons auto filled with 16x16 placeholder; world entry reports missing gun names + ellipsis and recommends version.
+- Page import mode disables LAN multiplayer and shows note below "My name" in account rename screen; account screen adds "Reload resources" button.
+- Fix: non-TACZ mod prompts "Please import the official TaCZ mod."; official but failed recommends 1.2.0-hotfix2 / 1.2.0
+  with CurseForge / Modrinth links.
+
+
+----------------------------------------------------------------------
+[v53 supplement]
+
+1) Page import -> Import official jar:
+   Browser unpacks jar/zip and parses locally, no longer requests local server conversion API, works offline.
+   First time takes tens of seconds (longer on phones), do not close the page; on completion writes cache and reloads automatically.
+   If the page says it cannot directly parse this jar/zip: manually extract the file to a folder, re-compress its contents
+   into a .zip (outer folder may be kept), then click "Import official jar" and select this .zip;
+   the browser automatically finds the mod root containing assets/tacz and data/tacz and parses from there.
+
+2) Page import -> Import addon pack:
+   Still converted by local launcher; requires Pillow/numpy in the launcher's Python.
+   Can also run import_tacz_pack.py for folder mode import.
+
+3) Running import_tacz_resources.py / import_tacz_pack.py:
+   - Checks dependencies first; if Pillow/numpy missing lists missing libraries and asks whether to install.
+   - After confirming install choose download source: 1 Tsinghua 2 Alibaba Cloud 3 Tencent Cloud 4 USTC 5 Official 6 Custom.
+   - Installation shows raw pip logs live and writes full log to "运行日志.log" next to the script.
+   - While running, writes current stack to the log every 10 seconds; if stuck, send the log to the developer for diagnosis.
