@@ -4953,82 +4953,511 @@ try {
   };
 
 
-  /* ------------------------- AI 伙伴：改用自己的 DeepSeek Key ------------------------- */
-  // 原来的伙伴走作者自己的服务器（/api/ai/*），本地没有那个服务；这里直接调 DeepSeek 官方接口
+  /* ------------------------- AI 伙伴：完整本地版（DeepSeek 直连 + IndexedDB 保存对话） ------------------------- */
+  // 原来的伙伴走作者自己的服务器（/api/ai/*），本地没有那个服务；这里在本地把聊天、指令/设置动作、
+  // 主动说话、记忆、反馈引导全部补回来，聊天记录和记忆用 IndexedDB 保存在浏览器里（和导入模组的资源缓存一样）。
   const AI_KEY_LS = 'tinymc-ai-key',
     AI_MODEL_LS = 'tinymc-ai-model',
     AI_URL = 'https://api.deepseek.com/chat/completions';
+  const AI_REPO_URL = 'https://github.com/XiaoMoQAQjsj/TinyMC_Web-MC-with-TACZ-mode';
+  const AI_FEEDBACK_URL = AI_REPO_URL + '/issues';
+  const AI_DB_NAME = 'tinymc-ai-cache',
+    AI_STORE = 'kv',
+    AI_HISTORY_KEY = 'history',
+    AI_MEMORY_KEY = 'memory';
   const aiCfg = () => ({
     key: String(localStorage.getItem(AI_KEY_LS) || '').trim(),
     model: String(localStorage.getItem(AI_MODEL_LS) || 'deepseek-chat').trim() || 'deepseek-chat'
   });
+
+  var aiDbPromise = null;
+  function aiDbOpen() {
+    if (aiDbPromise) return aiDbPromise;
+    aiDbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error('当前浏览器不支持 IndexedDB 缓存'));
+        return;
+      }
+      let req;
+      try {
+        req = indexedDB.open(AI_DB_NAME, 1);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+      req.onupgradeneeded = () => {
+        try {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AI_STORE)) db.createObjectStore(AI_STORE);
+        } catch (e) {}
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('打开浏览器缓存失败'));
+    });
+    aiDbPromise.catch(() => { aiDbPromise = null; });
+    return aiDbPromise;
+  }
+  async function aiIdbGet(key) {
+    const db = await aiDbOpen();
+    return new Promise((resolve, reject) => {
+      try {
+        const tx = db.transaction(AI_STORE, 'readonly');
+        const rq = tx.objectStore(AI_STORE).get(key);
+        rq.onsuccess = () => resolve(rq.result);
+        rq.onerror = () => reject(rq.error);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+  async function aiIdbSet(key, val) {
+    const db = await aiDbOpen();
+    return new Promise((resolve, reject) => {
+      try {
+        const tx = db.transaction(AI_STORE, 'readwrite');
+        tx.objectStore(AI_STORE).put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('写入浏览器缓存失败'));
+        tx.onabort = () => reject(tx.error || new Error('写入浏览器缓存被中止'));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+  let aiStoredLoaded = false,
+    aiStoredLoading = null;
+  function aiLoadStored() {
+    if (aiStoredLoaded) return Promise.resolve();
+    if (aiStoredLoading) return aiStoredLoading;
+    aiStoredLoading = (async () => {
+      try {
+        const h = await aiIdbGet(AI_HISTORY_KEY);
+        if (Array.isArray(h) && h.length) {
+          const clean = h.filter(x => x && (x.r === 'u' || x.r === 'a') && typeof x.t === 'string');
+          if (clean.length) Companion.history = clean.slice(-200);
+        }
+      } catch (e) {}
+      try {
+        const m = await aiIdbGet(AI_MEMORY_KEY);
+        if (typeof m === 'string') Companion.memory = m;
+      } catch (e) {}
+      aiStoredLoaded = true;
+      aiStoredLoading = null;
+    })();
+    return aiStoredLoading;
+  }
+  function aiSaveHistory() {
+    const h = (Companion.history || []).slice(-200);
+    return aiIdbSet(AI_HISTORY_KEY, h);
+  }
+  async function aiSaveMemory(mem) {
+    try {
+      await aiIdbSet(AI_MEMORY_KEY, mem || '');
+    } catch (e) {}
+  }
 
   function aiSystem(g) {
     let ctx = '';
     try {
       ctx = JSON.stringify(typeof Companion.context === 'function' ? Companion.context(g) : {});
     } catch (e) {}
-    return '你是沙盒游戏 TinyMC 里的伙伴，说话简短亲切，像朋友聊天，每次最多两三句，不要长篇大论。' +
-      '玩家可能问你游戏里的事，你可以给出具体建议。不要在回复里使用 markdown。' +
-      '当前游戏状态：' + ctx;
+    const mem = Companion.memory ? '\n你记得的关于玩家的事：' + Companion.memory : '';
+    return '你是沙盒游戏 TinyMC 里的 AI 伙伴「' + Companion.name + '」，说话简短亲切，像朋友聊天，每次最多两三句，不要用 markdown。\n' +
+      '你不只聊天，还能真的帮玩家做事：\n' +
+      '1. 帮玩家输入游戏指令：在 actions 里返回 {"k":"cmd","v":"/time set day"}。常见例子：改成白天 /time set day，切换创造 /gamemode creative，给物品 /give @s diamond_sword 1，切换天气 /weather clear，传送到坐标 /tp x y z，回满状态 /effect @s instant_health 1 1。一次最多 3 条，命令必须以 / 开头，只使用游戏里真实存在的命令，不要编造。\n' +
+      '2. 帮玩家改游戏设置：在 actions 里返回 {"k":"设置名","v":值}。可设置：shaders（0-4）、preset（auto/low/medium/high/ultra）、graphics（fast/fancy）、renderDist（2-16）、gamma（0-1）、fov（30-110）、volume（0-1）、sens（0-1，0.5 是默认）、resScale（0.5/0.75/1）、maxFps（0 或 10-250）、subtitles/bobbing/clouds/autoJump/dynRes（true/false）。\n' +
+      '3. 玩家明确要你反馈问题时：在 actions 里返回 {"k":"feedback","v":{"kind":"bug|lag|idea|other","text":"整理好的问题描述"}}；本地版不会自动发送，只会把玩家引导到 GitHub 仓库提交 Issue。\n' +
+      '规则：玩家明确要求或已经确认时才执行动作；不确定就先在 reply 里问清楚。执行了动作就在 reply 里自然地说已经帮他做了什么。不要假装执行没有写进 actions 的操作。\n' +
+      '你必须只输出一个 JSON 对象，不要输出 markdown、代码块或别的文字，格式：{"reply":"给玩家看的话","actions":[]}。\n' +
+      '当前游戏状态（只供参考，不要在回复里复述）：' + ctx + mem;
+  }
+
+  const AI_SETTING_META = {
+    shaders: { name: '光影', label: v => v ? ('等级 ' + v) : '关' },
+    preset: { name: '画质预设', label: v => ({ auto: '自动', low: '低', medium: '中', high: '高', ultra: '极高' }[v] || v) },
+    graphics: { name: '图形品质', label: v => v === 'fast' ? '流畅' : '高品质' },
+    renderDist: { name: '渲染距离', label: v => String(v) },
+    gamma: { name: '亮度', label: v => Math.round(v * 100) + '%' },
+    fov: { name: '视场角', label: v => String(v) },
+    volume: { name: '主音量', label: v => Math.round(v * 100) + '%' },
+    sens: { name: '鼠标灵敏度', label: v => Math.round(v * 200) + '%' },
+    resScale: { name: '渲染分辨率', label: v => Math.round(v * 100) + '%' },
+    maxFps: { name: '最大帧率', label: v => v ? String(v) : '无限制' },
+    subtitles: { name: '字幕', label: v => v ? '开' : '关' },
+    bobbing: { name: '视角摇晃', label: v => v ? '开' : '关' },
+    clouds: { name: '云', label: v => v ? '开' : '关' },
+    autoJump: { name: '自动跳跃', label: v => v ? '开' : '关' },
+    dynRes: { name: '动态分辨率', label: v => v ? '开' : '关' }
+  };
+
+  function aiCoerceSetting(k, v) {
+    if (['subtitles', 'bobbing', 'clouds', 'autoJump', 'dynRes'].includes(k)) {
+      if (typeof v === 'boolean') return v;
+      if (v === 1 || v === 0) return !!v;
+      const s = String(v == null ? '' : v).trim().toLowerCase();
+      if (['true', 'on', '1', 'yes', '开', '开启', '打开', '启用'].includes(s)) return true;
+      if (['false', 'off', '0', 'no', '关', '关闭', '关掉', '禁用'].includes(s)) return false;
+      return undefined;
+    }
+    if (k === 'preset') {
+      const s = String(v == null ? '' : v).trim().toLowerCase();
+      const map = { '自动': 'auto', '低': 'low', '中': 'medium', '高': 'high', '极高': 'ultra', '极致': 'ultra', 'low': 'low', 'medium': 'medium', 'high': 'high', 'ultra': 'ultra', 'auto': 'auto' };
+      return map[s];
+    }
+    if (k === 'graphics') {
+      const s = String(v == null ? '' : v).trim().toLowerCase();
+      if (s === 'fast' || s === '流畅' || s === '性能') return 'fast';
+      if (s === 'fancy' || s === '高品质' || s === '高') return 'fancy';
+      return undefined;
+    }
+    if (k === 'shaders' && typeof v === 'string') {
+      const map = { '关': 0, '关闭': 0, '无': 0, '低': 1, '中': 2, '高': 3, '极限': 4, 'off': 0, 'low': 1, 'medium': 2, 'high': 3, 'ultra': 4 };
+      const s = v.trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(map, s)) return map[s];
+      if (Object.prototype.hasOwnProperty.call(map, v.trim())) return map[v.trim()];
+    }
+    let n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).trim());
+    if (!Number.isFinite(n)) return undefined;
+    if (typeof v === 'string' && /%\s*$/.test(v)) n = n / 100;
+    if ((k === 'gamma' || k === 'volume' || k === 'sens' || k === 'resScale') && n > 1 && n <= 100) n = n / 100;
+    if (k === 'shaders') return Math.max(0, Math.min(4, Math.round(n)));
+    if (k === 'renderDist') return Math.max(2, Math.min(16, Math.round(n)));
+    if (k === 'fov') return Math.max(30, Math.min(110, Math.round(n)));
+    if (k === 'maxFps') return n === 0 ? 0 : Math.max(10, Math.min(250, Math.round(n)));
+    if (k === 'resScale') {
+      const opts = [0.5, 0.75, 1];
+      return opts.reduce((a, b) => Math.abs(b - n) < Math.abs(a - n) ? b : a, 1);
+    }
+    if (k === 'sens') return Math.max(0.05, Math.min(1, n));
+    return Math.max(0, Math.min(1, n));
+  }
+
+  function aiNormalizeActions(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    for (const raw of list.slice(0, 6)) {
+      if (!raw || typeof raw !== 'object') continue;
+      let k = raw.k || raw.key || raw.type;
+      let v = raw.v !== undefined ? raw.v : raw.value;
+      if (typeof k !== 'string') continue;
+      k = k.trim();
+      if (k === 'command' || k === 'cmd') {
+        if (typeof v !== 'string') continue;
+        let cmd = v.trim();
+        if (cmd && !cmd.startsWith('/')) cmd = '/' + cmd;
+        if (/^\/[^\n\r]{1,200}$/.test(cmd)) out.push({ k: 'cmd', v: cmd });
+      } else if (k === 'feedback') {
+        const o = v && typeof v === 'object' ? v : { text: String(v == null ? '' : v) };
+        const kind = ['bug', 'lag', 'idea', 'other'].includes(o.kind) ? o.kind : 'bug';
+        const text = String(o.text || '').slice(0, 800);
+        if (text.trim()) out.push({ k: 'feedback', v: { kind, text } });
+      } else if (Object.prototype.hasOwnProperty.call(AI_SETTING_META, k)) {
+        const val = aiCoerceSetting(k, v);
+        if (val === undefined) continue;
+        const meta = AI_SETTING_META[k];
+        out.push({ k, v: val, name: String(raw.name || meta.name), label: String(raw.label || meta.label(val)) });
+      }
+    }
+    return out;
+  }
+
+  function aiExtractJsonObj(text) {
+    const s = String(text || '');
+    for (let start = s.indexOf('{'); start >= 0; start = s.indexOf('{', start + 1)) {
+      let depth = 0, inStr = false, esc = false;
+      for (let i = start; i < s.length; i++) {
+        const ch = s[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') {
+          inStr = true;
+          continue;
+        }
+        if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            try {
+              const j = JSON.parse(s.slice(start, i + 1));
+              if (j && typeof j === 'object' && !Array.isArray(j) && (typeof j.reply === 'string' || Array.isArray(j.actions))) return j;
+            } catch (e) {}
+            break;
+          }
+        }
+      }
+    }
+    return null;
+  }
+  function aiParseReply(text) {
+    let s = String(text || '').trim();
+    if (!s) return { reply: '（没说话）', actions: [] };
+    const fence = s.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    if (fence) s = fence[1].trim();
+    let j = null;
+    try {
+      const o = JSON.parse(s);
+      if (o && typeof o === 'object' && !Array.isArray(o)) j = o;
+    } catch (e) {}
+    if (!j) j = aiExtractJsonObj(s);
+    if (j && (typeof j.reply === 'string' || Array.isArray(j.actions))) {
+      return { reply: String(j.reply || '').trim() || '（没说话）', actions: Array.isArray(j.actions) ? j.actions : [] };
+    }
+    return { reply: s, actions: [] };
+  }
+
+  async function aiApiCall(c, msgs, maxTokens) {
+    let r;
+    try {
+      r = await fetch(AI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.key },
+        body: JSON.stringify({ model: c.model, messages: msgs, temperature: 0.8, max_tokens: maxTokens || 500, stream: false })
+      });
+    } catch (e) {
+      throw new Error('连不上 DeepSeek 接口：' + ((e && e.message) || e));
+    }
+    const raw = await r.text();
+    let j = null;
+    try {
+      j = JSON.parse(raw);
+    } catch (e) {}
+    if (!r.ok) {
+      const d = j && j.error && (j.error.message || j.error) || raw.slice(0, 160);
+      throw new Error('调用失败（' + r.status + '）' + (d ? '：' + d : ''));
+    }
+    const msg = j && j.choices && j.choices[0] && j.choices[0].message || {};
+    return String(msg.content || msg.reasoning_content || '').trim();
+  }
+
+  async function aiChatOnce(g, text, opts) {
+    const c = aiCfg();
+    const hist = (Companion.history || []).slice(-12);
+    const msgs = [];
+    for (const h of hist) msgs.push({ role: h.r === 'u' ? 'user' : 'assistant', content: String(h.t || '') });
+    const guide = aiSystem(g);
+    const content = opts && opts.event
+      ? '【以下是设定和当前状态】\n' + guide + '\n\n【刚刚发生的事】' + String(text) + '\n请自然地主动说一句简短的反应（不需要动作，actions 给空数组）。'
+      : '【以下是给你的设定和当前状态，不要在回复里复述】\n' + guide + '\n\n玩家说：' + String(text);
+    msgs.push({ role: 'user', content });
+    const raw = await aiApiCall(c, msgs, 460);
+    return aiParseReply(raw);
   }
 
   Companion.load = async function () {
     const c = aiCfg();
+    // 先同步给一个可用状态，V 键 / 标题界面不用等 IndexedDB 读完
+    if (c.key) this.status = { on: true, unlocked: true, shared: 'local', name: '伙伴', freeLeft: 0, memory: this.memory || '' };
+    await aiLoadStored();
     if (!c.key) {
       this.status = null;
       return null;
     }
-    this.status = { on: true, unlocked: true, shared: 'local', name: '伙伴', freeLeft: 0 };
+    this.status = { on: true, unlocked: true, shared: 'local', name: '伙伴', freeLeft: 0, memory: this.memory || '' };
     return this.status;
   };
-  Companion.remember = async function () {};
-  // 原来它会自己时不时说一句（走作者服务器），这里也关掉，只在玩家主动说话时回复
-  Companion.event = async function () {};
 
-  Companion.say = async function (g, text, echo = true, quiet = false) {
-    if (this.busy) return;
+  Companion.remember = async function () {
+    this.sinceRemember = 0;
     const c = aiCfg();
-    if (!c.key) {
-      g.ui.message('还没填 AI 伙伴的 Key：标题界面左上角「账号」→「AI 伙伴（填自己的 Key）…」', '#FFAAAA');
-      return;
+    if (!c.key || !(this.history && this.history.length)) return;
+    try {
+      await aiLoadStored();
+      const lines = this.history.slice(-20).map(h => (h.r === 'u' ? '玩家：' : '伙伴：') + String(h.t || '')).join('\n');
+      const msgs = [{
+        role: 'user',
+        content: '请把下面这段玩家和游戏伙伴的对话，总结成不超过 120 字的长期记忆，只保留玩家偏好、重要事实和反复提到的事，不要寒暄，不要 markdown。\n\n' + lines
+      }];
+      const raw = await aiApiCall(c, msgs, 180);
+      const mem = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (mem) {
+        this.memory = mem;
+        if (this.status) this.status.memory = mem;
+        await aiSaveMemory(mem);
+      }
+    } catch (e) {}
+  };
+
+  Companion.forget = async function () {
+    this.memory = '';
+    this.history = [];
+    this.sinceRemember = 0;
+    if (this.status) this.status.memory = '';
+    try {
+      await aiIdbSet(AI_MEMORY_KEY, '');
+      await aiIdbSet(AI_HISTORY_KEY, []);
+    } catch (e) {}
+  };
+  CompanionScreen.prototype.forget = async function () {
+    try {
+      await Companion.forget();
+      this.say(Companion.name + '已经忘掉了');
+    } catch (e) {
+      this.say('清空失败：' + ((e && e.message) || e), true);
     }
+    this.layout();
+  };
+
+  Companion.event = async function (g, what) {
+    if (!this.status) await this.load();
+    const s = g.settings;
+    if (!this.ready || this.busy || s.aiTalk === false || !this.on(g) || g.state !== 'play' || !(typeof Live === 'undefined' || Live.on('jing.chatty'))) return;
+    const now = Date.now();
+    if (now - this.lastEvent < 120e3 || this.events >= 10) return;
+    this.lastEvent = now;
+    this.events++;
     this.busy = true;
     try {
-      if (!this.status) await this.load();
-      if (echo) this.show(g, '[对' + this.name + '说] ', text, '#AAAAAA');
-      // 不用 system 角色：提示词和游戏状态一起拼进用户消息（界面上只显示玩家自己说的话）
-      const guide = aiSystem(g);
-      const msgs = [];
-      for (const h of (this.history || []).slice(-10)) msgs.push({ role: h.r === 'u' ? 'user' : 'assistant', content: String(h.t || '') });
-      msgs.push({ role: 'user', content: '【以下是给你的设定和当前游戏状态，不要在回复里复述】\n' + guide + '\n\n玩家说：' + String(text) });
-      const r = await fetch(AI_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.key },
-        body: JSON.stringify({ model: c.model, messages: msgs, temperature: 0.8, max_tokens: 300, stream: false })
-      });
-      const raw = await r.text();
-      let j = null;
-      try {
-        j = JSON.parse(raw);
-      } catch (e) {}
-      if (!r.ok) {
-        const d = j && j.error && (j.error.message || j.error) || raw.slice(0, 120);
-        throw new Error('调用失败（' + r.status + '）' + (d ? '：' + d : ''));
-      }
-      const reply = String(j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content || '').trim() || '（没说话）';
-      (this.history || (this.history = [])).push({ r: 'u', t: text }, { r: 'a', t: reply });
-      this.history = this.history.slice(-24);
+      await aiLoadStored();
+      const res = await aiChatOnce(g, what, { event: true });
+      const reply = res.reply || '（没说话）';
+      (this.history || (this.history = [])).push({ r: 'a', t: reply });
+      if (this.history.length > 200) this.history = this.history.slice(-200);
+      aiSaveHistory().catch(() => {});
       this.show(g, '<' + this.name + '> ', reply, '#7FE3FF');
       if (typeof Jing !== 'undefined') {
         Jing.pulse = performance.now();
         Jing.call && Jing.call(Math.min(20000, Math.max(6000, 4000 + reply.length * 120)));
       }
+      if (typeof Telemetry !== 'undefined' && Telemetry.count) Telemetry.count('ai_event');
+    } catch (e) {} finally {
+      this.busy = false;
+    }
+  };
+
+  Companion.say = async function (g, text, echo = true, quiet = false) {
+    if (this.busy) return;
+    const c = aiCfg();
+    if (!c.key) {
+      if (!quiet) g.ui.message('还没填 AI 伙伴的 Key：标题界面左上角「账号」→「AI 伙伴（填自己的 Key）…」', '#FFAAAA');
+      return;
+    }
+    this.busy = true;
+    try {
+      if (!this.status) await this.load();
+      await aiLoadStored();
+      if (echo) this.show(g, '[对' + this.name + '说] ', text, '#AAAAAA');
+      const res = await aiChatOnce(g, text, {});
+      const reply = res.reply || '（没说话）';
+      (this.history || (this.history = [])).push({ r: 'u', t: String(text) }, { r: 'a', t: reply });
+      if (this.history.length > 200) this.history = this.history.slice(-200);
+      aiSaveHistory().catch(() => {});
+      this.show(g, '<' + this.name + '> ', reply, '#7FE3FF');
+      if (typeof Jing !== 'undefined') {
+        Jing.pulse = performance.now();
+        Jing.call && Jing.call(Math.min(20000, Math.max(6000, 4000 + reply.length * 120)));
+      }
+      const acts = aiNormalizeActions(res.actions);
+      if (acts.length && typeof this.applyActions === 'function') {
+        try {
+          this.applyActions(g, acts);
+        } catch (eA) {
+          this.show(g, '<' + this.name + '> ', '动作执行失败：' + ((eA && eA.message) || eA), '#FF8080');
+        }
+      }
+      if (typeof Telemetry !== 'undefined' && Telemetry.count) Telemetry.count('ai_chat');
+      if (++this.sinceRemember >= 8) this.remember();
     } catch (e) {
       if (!quiet) this.show(g, '<' + this.name + '> ', (e && e.message) || String(e), '#FF8080');
     } finally {
       this.busy = false;
     }
+  };
+
+  // 指令动作由伙伴执行时，避免再触发“玩家刚输入了命令”的二次回复；本地房间里的客人仍按原规则不能用命令
+  const aiOrigRun = Companion.runRaw || runCommand;
+  Companion.runRaw = function (g, cmd) {
+    if (g.p2pGuest) {
+      g.ui.message('本地房间里客人不能用命令', '#FF5555');
+      return;
+    }
+    return aiOrigRun(g, cmd);
+  };
+
+  // 反馈：不保存、不发送，直接引导到 GitHub 仓库（Issues）
+  function tmcOpenFeedback() {
+    try {
+      window.open(AI_FEEDBACK_URL, '_blank', 'noopener,noreferrer');
+    } catch (e) {}
+  }
+  Companion.feedback = async function (g, f) {
+    const kind = ['bug', 'lag', 'idea', 'other'].includes(f && f.kind) ? f.kind : 'other';
+    const text = String(f && f.text || '').slice(0, 800);
+    try {
+      const sc = new FeedbackScreen(g, g.ui.screen || null, null);
+      sc.prefill = text;
+      sc.kind = Math.max(0, ['bug', 'lag', 'idea', 'other'].indexOf(kind));
+      g.ui.open(sc);
+    } catch (e) {
+      g.ui.message('[' + this.name + '] 反馈请到 GitHub 仓库提交：' + AI_FEEDBACK_URL, '#FFFF55');
+      g.ui.chat[g.ui.chat.length - 1].ai = true;
+    }
+    if (typeof Telemetry !== 'undefined' && Telemetry.count) Telemetry.count('ai_feedback');
+  };
+
+  // 原来所有“反馈问题”入口（标题界面、暂停菜单、选项等）都改成引导到 GitHub 仓库，不发送也不保存
+  FeedbackScreen.prototype.layout = function () {
+    const u = this.game.ui,
+      cx = u.w / 2,
+      top = Math.max(58, Math.floor(u.h / 2) - 70);
+    const text = String(this.prefill || this.text || '').trim();
+    this.fields = {};
+    this.widgets = [];
+    if (text) {
+      this.text = text;
+      this.addField('text', cx - 150, top + 24, 300, '反馈内容（可复制后到 GitHub 提交）', 500);
+    }
+    const by = top + (text ? 62 : 30);
+    this.widgets.push({
+      x: cx - 150,
+      y: by,
+      w: 300,
+      h: 22,
+      gold: true,
+      label: '打开 GitHub 仓库反馈（Issues）',
+      onClick: () => tmcOpenFeedback()
+    });
+    if (text) this.widgets.push({
+      x: cx - 150,
+      y: by + 28,
+      w: 145,
+      h: 20,
+      label: '复制反馈内容',
+      onClick: async () => {
+        let ok = false;
+        try { ok = await copyText(text); } catch (e) {}
+        this.say(ok === false ? '复制失败，请手动选中复制' : '已复制反馈内容');
+        this.layout();
+      }
+    });
+    this.widgets.push({
+      x: text ? cx + 5 : cx - 150,
+      y: by + 28,
+      w: text ? 145 : 300,
+      h: 20,
+      label: '返回',
+      onClick: () => this.back()
+    });
+  };
+  FeedbackScreen.prototype.submit = function () {};
+  FeedbackScreen.prototype.back = function () {
+    const g = this.game;
+    g.ui.hideInput();
+    if (this.parent) g.ui.open(this.parent);
+    else if (g.state === 'play') g.ui.close();
+    else g.ui.open(new TitleScreen(g));
+  };
+  FeedbackScreen.prototype.drawExtra = function (ui) {
+    const cx = ui.w / 2,
+      top = Math.max(58, Math.floor(ui.h / 2) - 70),
+      text = String(this.prefill || this.text || '').trim();
+    this.drawFields(ui);
+    Font.center(ui.ctx, '本地版不发送、不保存反馈：请到 GitHub 仓库提交 Issue', cx, top - 16, '#A0A0A0');
+    Font.center(ui.ctx, '点下面的按钮会打开仓库 Issues，可贴上反馈内容和截图', cx, top - 3, '#808080');
+    if (this.note) Font.center(ui.ctx, fitText(this.note, ui.w - 8), cx, top + (text ? 120 : 88), this.noteColor);
   };
 
   // 伙伴界面：只留标题和按钮，原来的说明文字（免费次数、别拿它写作业之类）全部去掉
@@ -5072,7 +5501,10 @@ try {
         localStorage.setItem(AI_MODEL_LS, m);
       } catch (e) {}
       Companion.status = null;
-      this.note = '已保存：' + m;
+      Companion.load().then(() => {
+        if (this.game.ui.screen === this) this.layout();
+      });
+      this.note = '已保存：' + m + '（本地对话记录会一直保存在这个浏览器里）';
       this.layout();
     }
     clear() {
@@ -5088,7 +5520,7 @@ try {
       const cx = ui.w / 2;
       this.drawFields(ui);
       Font.center(ui.ctx, '用自己的 DeepSeek Key 直连官方接口，只存在本机浏览器', cx, 30, '#A0A0A0');
-      if (this.note) Font.center(ui.ctx, this.note, cx, 148, this.note.startsWith('已') ? '#55FF55' : '#FF8080');
+      if (this.note) Font.center(ui.ctx, fitText(this.note, ui.w - 8), cx, 148, this.note.startsWith('已') ? '#55FF55' : '#FF8080');
     }
   }
 

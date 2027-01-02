@@ -149,7 +149,8 @@ Note: skin/decoration screens are fully unlocked; saving skins no longer goes on
 5. Skins and decorations
 - The skin and decoration screens also have an "Import your own skin (PNG)..." button; after importing choose wide arms (4px) or slim arms (3px); previously imported skins are listed on the skin page.
 - Capes, hats, pets, prefixes and other decorations are all unlocked locally; saving skins only writes locally and no longer goes online.
-- Preset skin data packs are missing from the original source package, so only the default Steve is kept locally; AI companion chat, check-in, cloud saves, shareholder list and other features requiring a backend server are not shown and do not error locally.
+- Preset skin data packs are missing from the original source package, so only the default Steve is kept locally; check-in, cloud saves, shareholder list and other features requiring a backend server are not shown and do not error locally.
+- The AI companion is now local: open Account -> AI companion (use your own key)... from the title screen/pause menu and enter your own DeepSeek key. Chat, asking the companion to type game commands or change settings, proactive lines, and local memory all work. Chat history and memory are stored in the browser IndexedDB cache just like imported mod resources, so they persist across refreshes and visits; "Forget the memories" clears them. Feedback is redirected to the GitHub repository Issues page and is not sent or stored.
 
 If IP detection fails (only 127.0.0.1 shown): python tinymc-lan-server.py --ip YOUR_LAN_IP
 
